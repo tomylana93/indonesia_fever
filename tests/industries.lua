@@ -162,7 +162,7 @@ check('viable industry recipes for every year 1850-2030', function()
 	end
 end)
 check('Indonesian resource chains have customers', function()
-	for _, cargo in ipairs({ 'TIN', 'NICKEL', 'CPO', 'FIBER', 'BRICKS', 'WASTE_RESTS' }) do
+	for _, cargo in ipairs({ 'TIN', 'NICKEL', 'CPO', 'FIBER', 'BRICKS', 'WASTE_RESTS', 'COFFEE', 'TEA', 'SUGARCANE', 'SUGAR', 'TOBACCO' }) do
 		local found = false
 		for _, item in pairs(catalog) do
 			for _, stock in ipairs(item.result.stocks) do if stock.cargoType == cargo then found = true end end
@@ -172,6 +172,12 @@ check('Indonesian resource chains have customers', function()
 end)
 check('palm plantation starts with commercial cultivation in 1911', function()
 	assert(catalog.palm_plantation.con.availability.yearFrom == 1911)
+end)
+check('cash crop chains follow their historical start years', function()
+	for name, year in pairs({ coffee_plantation = 1850, sugarcane_plantation = 1850, sugar_mill = 1850, commodity_export = 1850, tobacco_plantation = 1863, tea_plantation = 1870, kretek_factory = 1906 }) do
+		assert(catalog[name], name .. ' not loaded')
+		assert(catalog[name].con.availability.yearFrom == year, name .. ' starts in the wrong year')
+	end
 end)
 check('all outputs can reach a town or disposal/export sink in each era', function()
 	for year = 1850, 2030 do

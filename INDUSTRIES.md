@@ -16,8 +16,12 @@ Kemunculan kota industri **nonaktif secara bawaan**. Jika diaktifkan, maksimal t
 | --- | --- | --- |
 | 1850 | Padi, peternakan rakyat, perikanan, serat, tekstil, kayu, bata, perkakas, pos | Produksi pangan bisa memakai padi saja, padi dengan susu, daging, atau ikan; susu tidak diwajibkan untuk semua wilayah. |
 | 1850 | Timah → ekspor | Pengalengan belum muncul; ekspor memberi tujuan bagi timah awal. |
+| 1850 | Kopi → ekspor; tebu → gula → ekspor | Tanaman ekspor era Tanam Paksa memakai gudang ekspor hasil bumi tersendiri karena gudang ekspor lama sudah memakai lima stok. |
+| 1863 | Tembakau → ekspor | Mengikuti pembukaan perkebunan tembakau Deli. |
+| 1870 | Teh → ekspor | Mengikuti perluasan perkebunan swasta setelah Undang-Undang Agraria 1870. |
 | 1885 | Minyak mentah → ekspor; kilang dari 1900 | Sumur awal tidak menunggu kilang untuk memiliki pembeli. |
 | 1900 | Pertanian khusus, mesin, distribusi industri mekanis | Peternakan dan tanaman pakan menggantikan pertanian campuran dalam penempatan baru dari 1901. |
+| 1906 | Tembakau (± kertas) → rokok kretek → barang komersial | Cengkeh tidak menjadi kargo tersendiri; tahun mengikuti awal industri kretek Kudus. |
 | 1910 | Semen, beton, kaca, bahan bangunan modern, mobil, pengalengan | Semen memakai batu kapur + tanah liat + batubara. Pengalengan memakai ikan/daging + baja + timah. |
 | 1911 | Perkebunan/pengolahan awal sawit → CPO → minyak pangan | Bukan perkebunan komersial pada 1850. |
 | 1935 | Bauksit → ekspor | Industri aluminium domestik belum tersedia. |
@@ -29,7 +33,7 @@ Kemunculan kota industri **nonaktif secara bawaan**. Jika diaktifkan, maksimal t
 | 2006 | CPO → biodiesel | Mengikuti awal pemasaran biodiesel di Indonesia. |
 | 2020 | Pengolahan akhir residu | Tujuan pembuangan, bukan mengubah abu/residu menjadi bahan bakar cair. |
 
-Serat alami, bata tradisional, dan TPA tetap bisa ditempatkan setelah era modern agar tidak memutus suplai/pembuangan. Pasir dan batu kapur baru muncul pada 1910 bersama konsumennya. Sistem ini tidak mencakup semua komoditas sejarah Indonesia; kopi, gula, teh dan tembakau belum menjadi rantai tersendiri.
+Serat alami, bata tradisional, dan TPA tetap bisa ditempatkan setelah era modern agar tidak memutus suplai/pembuangan. Pasir dan batu kapur baru muncul pada 1910 bersama konsumennya. Sistem ini tidak mencakup semua komoditas sejarah Indonesia; kopi, gula, teh dan tembakau kini memiliki rantai ekspor sederhana, tetapi cengkeh, karet perkebunan, kina, nila dan rempah belum menjadi rantai tersendiri. Gula, kopi dan teh belum memiliki konsumen domestik.
 
 Rujukan sejarah: [sawit komersial 1911, Ditjenbun](https://ditjenbun.pertanian.go.id/minyak-kelapa-sawit-dalam-persaingan-minyak-nabati-global/), [Semen Padang 1910](https://www.semenpadang.co.id/id/sejarah), [perminyakan Indonesia, repositori DPR](https://repositori.dpr.go.id/id/eprint/677/1/120.SEJARAH%20PERMINYAKAN%20DI%20INDONESIA.pdf), [produksi komersial nikel 1978, laporan Vale 2013](https://www.vale.com/documents/44618/1371772/Annual-Report-2013.pdf/43819966-3c10-0f0f-846e-8a833a23e60a?download=false&t=1771907131614&version=1.1), [operasi INALUM 1982, ANTARA](https://sumut.antaranews.com/berita/367335/45-tahun-hadir-untuk-sumut-inalum-resmikan-gedung-perkantoran-8-lantai-pertama), [spesifikasi biodiesel 2006, ESDM](https://jdih.esdm.go.id/dokumen/view?id=438).
 
@@ -43,6 +47,11 @@ Takaran di bawah adalah **unit gameplay**, bukan neraca massa pabrik dalam ton. 
 | Sawit terpadu | tanpa input angkutan → 1 CPO | 100 |
 | Minyak pangan | 1 CPO → 1 pangan | 100 |
 | Biodiesel | 2 CPO → 1 bahan bakar | 100 |
+| Perkebunan kopi / teh / tembakau | tanpa input angkutan → 1 kopi / teh / tembakau | 100 |
+| Perkebunan tebu | tanpa input angkutan → 2 tebu | 100 |
+| Pabrik gula | 2 tebu → 1 gula | 100 |
+| Rokok kretek | 2 tembakau ATAU 1 tembakau + 1 kertas → 2 barang komersial | 100 |
+| Gudang ekspor hasil bumi | 1 kopi ATAU 1 teh ATAU 1 gula ATAU 1 tembakau → ekspor | 200 |
 | Timah | 1 bijih timah + 1 batubara → 2 timah | 200 |
 | Nikel | 2 bijih nikel + 1 batubara → 1 nikel | 100 |
 | Semen | 2 kapur + 1 tanah liat + 1 batubara → 2 semen | 100 |
@@ -79,13 +88,16 @@ python3 tools/check_industries.py --game-res '/path/Transport Fever 2/res'
 
 Memerlukan Python 3 dan shared library Lua 5.3/5.4. Pemeriksaan membaca arsip/aset game tanpa mengekstrak atau mengubahnya. Implementasi `industryutil` dan `constructionutil` dari game dipakai langsung; iterator/seed bawaan engine disediakan oleh fixture. Native engine, GPU, pathfinding dan ekonomi berjalan tidak disimulasikan.
 
-Hasil lokal: 16 kelompok pemeriksaan lulus; 66 industri, 191 tingkat, 62 kargo; 6.355 referensi aset ditemukan. Pemeriksaan mencakup sintaks, resep, kapasitas penyimpanan, tekstur tanah, lokalisasi en/id, jalur pasokan dan tujuan setiap tahun 1850–2030, kompartemen kendaraan, kebutuhan kota, kegagalan command, save/load skrip, serta batas kota industri.
+Hasil lokal terakhir sebelum rantai hasil bumi: 16 kelompok pemeriksaan lulus; 66 industri, 191 tingkat, 62 kargo; 6.355 referensi aset ditemukan. Pemeriksaan mencakup sintaks, resep, kapasitas penyimpanan, tekstur tanah, lokalisasi en/id, jalur pasokan dan tujuan setiap tahun 1850–2030, kompartemen kendaraan, kebutuhan kota, kegagalan command, save/load skrip, serta batas kota industri.
+
+Setelah rantai hasil bumi (9 Desember 2026, host Windows tanpa Python/Lua): `tests/industries.lua` dijalankan dengan fengari (Lua 5.3 berbasis JavaScript). 20 dari 21 kelompok lulus; 73 industri, 207 tingkat, 67 kargo. Satu-satunya kegagalan, batas kota industri, juga muncul pada commit sebelumnya dan disebabkan integer 32-bit fengari pada perhitungan jarak fixture, bukan oleh mod. Pemeriksaan referensi aset `check_industries.py` belum dijalankan ulang; model kargo baru diperiksa manual di `model.zip`.
 
 ## Gerbang playtest yang masih terbuka
 
 - [ ] Map baru pada 1850, 1900, 1910, 1950, 1978, 1982, 2000 dan 2026, hanya Indonesia Fever plus mod resmi yang diperlukan oleh konfigurasi game.
 - [ ] Muat kota/industri, naikkan setiap tingkat, cek jalan akses, material, visual kargo, suara dan error di stdout.
 - [ ] Jalankan jalur pangan–tekstil–komersial dan perkakas–bangunan–industri; pastikan shipment/transport menggiring pertumbuhan industri.
+- [ ] Hubungkan kopi, teh, gula dan tembakau ke gudang ekspor hasil bumi; tembakau dan kertas ke pabrik kretek; cek model kargo kopi/tebu/tembakau dan pilihan muatan kendaraan.
 - [ ] Hubungkan timah ke ekspor dan kaleng; nikel ke mesin; sawit ke pangan dan biodiesel; kelola sampah hingga pembuangan akhir.
 - [ ] Bandingkan kapasitas, utilisasi, biaya angkutan dan keuntungan di difficulty Medium selama setidaknya lima tahun permainan per era. Ukur apakah jalur sawit/ekspor mendominasi atau justru tidak layak.
 - [ ] Simpan/muat ulang dan uji kota kecil/besar, ambang kebutuhan, kendaraan lama/modern, serta opsi kota industri.
