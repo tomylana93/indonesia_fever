@@ -56,8 +56,8 @@ LEGACY = {'COAL', 'CONSTRUCTION_MATERIALS', 'CRUDE', 'FOOD', 'FUEL', 'GOODS', 'G
 WORK = 512
 
 
-def glyph_mask(name):
-	svg = (glyphs / f'{name}.svg').read_text(encoding='utf-8')
+def glyph_mask(name, folder=glyphs):
+	svg = (folder / f'{name}.svg').read_text(encoding='utf-8')
 	# game-icons SVGs draw a black backdrop square, then the white glyph.
 	svg = svg.replace('<path d="M0 0h512v512H0z"/>', '')
 	svg = re.sub(r'fill="#[0-9a-fA-F]{3,6}"', 'fill="#fff"', svg)
