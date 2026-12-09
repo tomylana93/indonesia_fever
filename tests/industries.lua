@@ -290,6 +290,40 @@ check('both languages cover all industry labels and descriptions', function()
 	end
 	assert(labels.en.mod_name == 'Indonesia Fever')
 end)
+check('street speeds follow Indonesian limits and rise with era', function()
+	local labels = readData('strings.lua')
+	local eraRank, bySize, dirtOneWay = { old = 1, mid = 2, new = 3 }, {}, {}
+	for _, path in ipairs(STREET_FILES) do
+		local street = readData(path)
+		local words = {}
+		for word in street.type:gmatch('%S+') do words[word] = true end
+		local highway = street.categories[1] == 'highway'
+		local limit = highway and 100 or words.country and 80 or 50
+		assert(street.speed > 0 and street.speed <= limit, path .. ' speed ' .. street.speed .. ' above ' .. limit)
+		local era = words.old and 'old' or words.mid and 'mid' or 'new'
+		local size = street.type:match('(%S+)$')
+		local key = table.concat({ words.depot and 'depot' or '', words.country and 'country' or 'town', words.way and 'oneway' or '', highway and 'highway' or '', size }, '/')
+		bySize[key] = bySize[key] or {}
+		bySize[key][eraRank[era]] = street.speed
+		if words.country and words.way and era == 'old' then
+			dirtOneWay[size] = true
+			for _, locale in ipairs({ 'en', 'id' }) do
+				assert(labels[locale][street.name] and labels[locale][street.desc], locale .. ' missing label for ' .. path)
+			end
+		end
+	end
+	for key, speeds in pairs(bySize) do
+		local last = 0
+		for rank = 1, 3 do
+			if speeds[rank] then
+				assert(speeds[rank] >= last, key .. ' gets slower in a later era')
+				last = speeds[rank]
+			end
+		end
+	end
+	for _, size in ipairs({ 'small', 'medium', 'large' }) do assert(dirtOneWay[size], 'missing one-way dirt road: ' .. size) end
+	print('  validated ' .. #STREET_FILES .. ' street configs')
+end)
 check('legacy and modern vehicle alternatives are idempotent and compartment-local', function()
 	for _, modern in ipairs({ false, true }) do
 		local first = { { type = 'STEEL', capacity = 12, cargoBay = { childId = 7 } } }

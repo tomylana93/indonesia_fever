@@ -95,7 +95,7 @@ def flat_road(street):
 	mask = Image.new('L', (w, LENGTH), 0)
 	d = ImageDraw.Draw(mask)
 	left, right = side * PX, (side + carriage) * PX
-	urban = street['kind'] in ('urban', 'one-way', 'depot')
+	urban = 'country' not in street['type'].split()
 	# Sidewalks are paved slabs; country roads and highways get a fainter shoulder.
 	for x0 in (0, right):
 		d.rectangle((x0, 0, x0 + side * PX, LENGTH), fill=170 if urban else 90)

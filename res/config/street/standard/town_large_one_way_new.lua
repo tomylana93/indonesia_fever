@@ -14,7 +14,7 @@ return {
 	yearTo = 0,
 	aiLock = true,
 	country = false,
-	speed = 70.0,
+	speed = 50.0,
 	type = "one way new large",
 	name = _("Large one-way street"),
 	desc = _("Three-lane one-way street with a speed limit of %2%."),

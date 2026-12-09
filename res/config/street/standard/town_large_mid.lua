@@ -8,7 +8,7 @@ return {
 	yearTo = 1990,
 	aiLock = false,
 	country = false,
-	speed = 70.0,
+	speed = 50.0,
 	type = "mid large",
 	name = _("Large street"),
 	desc = _("Four-lane street with a speed limit of %2%."),

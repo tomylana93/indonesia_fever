@@ -45,7 +45,8 @@ Mod Transport Fever 2 bertema Indonesia. Target build game 35924. Status uji tia
   | Elektrifikasi rel | 1910 | 1925 |
   | Jalur bus | 1925 | 2004 |
 
-- **Jalan per era:** jalan kota dan antarkota versi lama (sampai 1945), menengah (1945–1990) dan baru (sejak 1990), termasuk jalan satu arah.
+- **Jalan per era:** jalan kota versi lama (sampai 1945), menengah (1945–1990) dan baru (sejak 1990), termasuk jalan satu arah. Jalan antarkota tanah (versi lama, termasuk satu arah kecil/sedang/besar) tetap tersedia sepanjang permainan; versi menengah (1945–1990) dan baru (sejak 1990). Jalan tol tersedia sejak 1990.
+- **Batas kecepatan mengikuti Permenhub 111/2015:** jalan kota maks. 50 km/jam (jalan kecil 30), antarkota 40–80 km/jam sesuai ukuran dan era, tol 60–100 km/jam. Batas ini dipilih terhadap kendaraan yang tersedia: kendaraan sebelum 1945 ≤ 60 km/jam, truk/bus 1965–1970 80 km/jam, dan truk 40 ton (sejak 1990, 100 km/jam) hanya mencapai kecepatan penuh di jalan tol.
 - **Tiga depo jalan sesuai era** berdasarkan model depo bawaan.
 - **Sinyal kereta** bergaya Indonesia (ATP Standart signal Daop 2, karya DFN), termasuk versi satu arah.
 
@@ -61,7 +62,7 @@ Mod Transport Fever 2 bertema Indonesia. Target build game 35924. Status uji tia
 - Teks antarmuka dalam bahasa Inggris dan Indonesia.
 - Ikon kargo seragam dari game-icons.net (CC BY 3.0).
 - Gambar menu industri seragam untuk ke-73 industri: glyph bangunan di atas warna kategori menu, dengan ikon kargo input → output dari resepnya.
-- Gambar menu jalan seragam untuk ke-33 jalan dan pintu masuk depo, dengan gaya kartu yang sama: jalan dalam perspektif sesuai lebar, jumlah lajur, marka dan permukaan eranya (batu/tanah, garis tengah, marka lengkap), panah untuk jalan satu arah, serta tahun ketersediaan dan rambu batas kecepatan.
+- Gambar menu jalan seragam untuk ke-32 jalan dan 3 pintu masuk depo, dengan gaya kartu yang sama: jalan dalam perspektif sesuai lebar, jumlah lajur, marka dan permukaan eranya (batu/tanah, garis tengah, marka lengkap), panah untuk jalan satu arah, serta tahun ketersediaan dan rambu batas kecepatan.
 
 ## Opsi mod
 

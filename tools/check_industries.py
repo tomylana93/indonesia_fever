@@ -65,6 +65,7 @@ source = '\n'.join([
     'INDUSTRY_FILES = {' + ','.join(map(quote, files)) + '}',
     'CARGO_FILES = {' + ','.join(map(quote, sorted(Path('res/config/cargo_types').glob('*.lua')))) + '}',
     'SYNTAX_FILES = {' + ','.join(map(quote, syntax)) + '}',
+    'STREET_FILES = {' + ','.join(map(quote, sorted(Path('res/config/street').rglob('*.lua')))) + '}',
     'dofile("tests/industries.lua")',
 ]).encode()
 try:

@@ -12,7 +12,7 @@ return {
 	yearTo = 0,
 	aiLock = true,
 	country = true,
-	speed = 30.0,
+	speed = 60.0,
 	type = "one way country new small",
 	name = _("Highway ramp"),
 	desc = _("One-lane one-way road with a speed limit of %2%."),

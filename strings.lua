@@ -250,6 +250,12 @@ function data()
 			["IND_KRTK_DESC"] = "From 1906, makes kretek cigarettes from 2 units of tobacco, or 1 unit of tobacco with 1 unit of paper, and sells them as commercial goods. Cloves are abstracted.",
 			["IND_CEXP"] = "Commodity Export Warehouse",
 			["IND_CEXP_DESC"] = "Exports coffee, tea, sugar or tobacco. Each commodity can be delivered independently.",
+			["Small one-way country road"] = "Small one-way country road",
+			["Medium one-way country road"] = "Medium one-way country road",
+			["Large one-way country road"] = "Large one-way country road",
+			["One-lane one-way country road with a speed limit of %2%."] = "One-lane one-way country road with a speed limit of %2%.",
+			["Two-lane one-way country road with a speed limit of %2%."] = "Two-lane one-way country road with a speed limit of %2%.",
+			["Three-lane one-way country road with a speed limit of %2%."] = "Three-lane one-way country road with a speed limit of %2%.",
 		},
 		id = {
 			["mod_name"] = "Indonesia Fever",
@@ -501,6 +507,12 @@ function data()
 			["IND_KRTK_DESC"] = "Mulai 1906, membuat rokok kretek dari 2 unit tembakau, atau 1 unit tembakau dengan 1 unit kertas, lalu menjualnya sebagai barang komersial. Cengkeh disederhanakan.",
 			["IND_CEXP"] = "Gudang Ekspor Hasil Bumi",
 			["IND_CEXP_DESC"] = "Mengekspor kopi, teh, gula, atau tembakau. Setiap komoditas dapat dikirim secara terpisah.",
+			["Small one-way country road"] = "Jalan antarkota satu arah kecil",
+			["Medium one-way country road"] = "Jalan antarkota satu arah sedang",
+			["Large one-way country road"] = "Jalan antarkota satu arah besar",
+			["One-lane one-way country road with a speed limit of %2%."] = "Jalan antarkota satu arah satu lajur dengan batas kecepatan %2%.",
+			["Two-lane one-way country road with a speed limit of %2%."] = "Jalan antarkota satu arah dua lajur dengan batas kecepatan %2%.",
+			["Three-lane one-way country road with a speed limit of %2%."] = "Jalan antarkota satu arah tiga lajur dengan batas kecepatan %2%.",
 		},
 	}
 end

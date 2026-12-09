@@ -8,7 +8,7 @@ return {
 	yearTo = 0,
 	aiLock = false,
 	country = true,
-	speed = 30.0,
+	speed = 40.0,
 	type = "country old small",
 	name = _("Small country road"),
 	desc = _("Two-lane road with a speed limit of %2%."),
