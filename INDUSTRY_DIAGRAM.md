@@ -1,6 +1,6 @@
 # Diagram industri Indonesia Fever
 
-Diagram ini dibuat dari resep `res/construction/industry/*.con` (stok, `rule.input`, `rule.output`) dan kebutuhan kota di `res/scripts/indonesia_fever_towns.lua`. Angka di bawah nama industri adalah tahun ketersediaan. Kotak bergaris putus-putus adalah industri dari kelompok lain. Takaran per siklus ada di tabel di bawah tiap diagram dan di [INDUSTRIES.md](INDUSTRIES.md).
+Diagram ini dibuat dari resep `res/construction/industry/*.con` (stok, `rule.input`, `rule.output`) dan kebutuhan kota di `res/scripts/indonesia_fever_towns.lua`. Angka di bawah nama industri adalah tahun ketersediaan. Kotak bergaris putus-putus adalah industri dari kelompok lain. Takaran per siklus ada di tabel di bawah tiap diagram dan di [INDUSTRIES.md](INDUSTRIES.md). Setelah mengubah resep, buat ulang dengan `python3 tools/make_industry_diagram.py`.
 
 `customs` (Bea cukai) tidak punya resep dan tidak digambar.
 
@@ -365,9 +365,9 @@ flowchart LR
   n_sand_pit["Tambang Pasir"]:::ext
   n_steel_mill["Pabrik Baja"]:::ext
   n_tire_factory["Pabrik Ban"]:::ext
-  n_appliances_factory -- "Peralatan Rumah Tangga (APPLIANCES)" --> n_modern_commercial_center
+  n_appliances_factory -- "Peralatan Rumah Tangga" --> n_modern_commercial_center
   n_computer_assembler -- "Komputer" --> n_it_center
-  n_computer_assembler -- "Peralatan Rumah Tangga (APPLIANCES)" --> n_modern_commercial_center
+  n_computer_assembler -- "Peralatan Rumah Tangga" --> n_modern_commercial_center
   n_copper_mill -- "Tembaga" --> n_appliances_factory
   n_copper_mill -- "Tembaga" --> n_electronics_factory
   n_devices_factory -- "Perangkat Elektronik" --> n_kota
@@ -384,7 +384,7 @@ flowchart LR
   n_industry_park -- "Plastik" --> n_electronics_factory
   n_industry_park -- "Plastik" --> n_multimedia_factory
   n_it_center -- "Barang TI" --> n_kota
-  n_modern_commercial_center -- "Peralatan Rumah Tangga (GOODS)" --> n_kota
+  n_modern_commercial_center -- "Barang Modern" --> n_kota
   n_multimedia_factory -- "Multimedia" --> n_it_center
   n_multimedia_factory -- "Multimedia" --> n_modern_commercial_center
   n_nylon_factory -- "Serat Sintetis" --> n_modern_textile_mill
@@ -414,11 +414,11 @@ flowchart LR
 | Pabrik Kimia (`industry_park`) | 1950 | 1 Minyak Olahan → 1 Plastik | 100 |
 | Pabrik Nilon (`nylon_factory`) | 1950 | 1 Minyak Olahan → 1 Serat Sintetis | 100 |
 | Pabrik Komponen Elektronik (`electronics_factory`) | 1950 | 1 Plastik + 1 Pasir + 1 Tembaga → 1 Komponen Elektronik | 100 |
-| Pabrik Peralatan Rumah Tangga (`appliances_factory`) | 1950 | 1 Baja + 1 Plastik + 1 Tembaga → 1 Peralatan Rumah Tangga (APPLIANCES) | 100 |
+| Pabrik Peralatan Rumah Tangga (`appliances_factory`) | 1950 | 1 Baja + 1 Plastik + 1 Tembaga → 1 Peralatan Rumah Tangga | 100 |
 | Pabrik Multimedia (`multimedia_factory`) | 1950 | 1 Komponen Elektronik + 1 Plastik + 1 Baja → 1 Multimedia | 100 |
-| Pabrik Komputer (`computer_assembler`) | 1980 | 1 Plastik + 1 Komponen Elektronik + 1 Baja → 1 Peralatan Rumah Tangga (APPLIANCES), 1 Komputer | 100 |
+| Pabrik Komputer (`computer_assembler`) | 1980 | 1 Plastik + 1 Komponen Elektronik + 1 Baja → 1 Peralatan Rumah Tangga, 1 Komputer | 100 |
 | Pabrik Perangkat Elektronik (`devices_factory`) | 2000 | 1 Plastik + 1 Komponen Elektronik → 1 Perangkat Elektronik | 100 |
-| Pusat Perbelanjaan Modern (`modern_commercial_center`) | 1950 | 1 Peralatan Rumah Tangga (APPLIANCES) ATAU 1 Multimedia → 1 Peralatan Rumah Tangga (GOODS) | 100 |
+| Pusat Perbelanjaan Modern (`modern_commercial_center`) | 1950 | 1 Peralatan Rumah Tangga ATAU 1 Multimedia → 1 Barang Modern | 100 |
 | Pusat TI (`it_center`) | 1980 | 1 Komputer + 1 Multimedia → 2 Barang TI | 100 |
 
 ## Pos dan limbah
@@ -483,4 +483,4 @@ flowchart LR
 
 ## Kota
 
-Kota meminta Barang Konsumen, Barang Industri, Barang Mekanis, Mobil, Peralatan Rumah Tangga (GOODS), Barang TI, Perangkat Elektronik, Surat (sesuai tahun dan populasi), serta menghasilkan Surat Belum Tersortir dan Sampah.
+Kota meminta Barang Konsumen, Barang Industri, Barang Mekanis, Mobil, Barang Modern, Barang TI, Perangkat Elektronik, Surat (sesuai tahun dan populasi), serta menghasilkan Surat Belum Tersortir dan Sampah.

@@ -2,7 +2,7 @@ function data()
 return 
 	{ 
 		id = "GOODS", 
-		name = _("Appliances"), 
+		name = _("Modern Goods"), 
 		weight = 2500.0,
 		order = 18,
 		discreteModels = {
