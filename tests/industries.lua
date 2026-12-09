@@ -38,7 +38,7 @@ check('animal option changes density without filtering models', function()
 			}
 			if option == 'no-mod-params' then params = nil end
 			mod.runFn({}, params)
-			assert(game.config.animal.populationDensityMultiplier == (option == 1 and 0 or 2.5))
+			assert(game.config.animal.populationDensityMultiplier == (option == 1 and 1e-6 or 2.5))
 			assert(game.config.animal.useLocalSpawning == true)
 		end
 	end)

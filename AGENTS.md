@@ -66,6 +66,6 @@ Stock models, meshes, materials, and some construction/texture resources are pac
 ## Wildlife Setting
 
 - `spawn_animals` keeps its saved option indices: 0 = On (default), 1 = Off.
-- Off sets `game.config.animal.populationDensityMultiplier = 0` in `runFn`, as documented in [Base Config](https://www.wiki.transportfever2.com/doku.php?id=modding:baseconfig). It does not filter animal models or explicitly delete existing animals. It also affects mod wildlife using the engine spawning system.
+- Off sets `game.config.animal.populationDensityMultiplier = 1e-6` in `runFn`. Do not use 0: the engine asserts `populationDensityMultiplier > 0` and crashes when a map loads (seen in the game log, December 2026). See [Base Config](https://www.wiki.transportfever2.com/doku.php?id=modding:baseconfig). It does not filter animal models or explicitly delete existing animals. It also affects mod wildlife using the engine spawning system.
 - On leaves the configured density unchanged so other mods can supply it. Apply option changes by reloading the game.
 - Offline checks cover option values, exact vehicle filtering, shared utilities, and localization. Native-engine validation is still required for spawning, option UI, and existing-save state after the game-script filename change to `indonesia_fever_industry.lua`.

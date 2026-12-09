@@ -101,9 +101,10 @@ function data()
 				end
 
 				-- https://www.wiki.transportfever2.com/doku.php?id=modding:baseconfig
-				-- Zero density disables wildlife spawning without hiding models.
+				-- The engine asserts density > 0 when a map loads, so "Off" uses a
+				-- negligible positive density instead of zero.
 				if params.spawn_animals == 1 then
-					game.config.animal.populationDensityMultiplier = 0
+					game.config.animal.populationDensityMultiplier = 1e-6
 				end
 
 				-- Load vehicle filter script if Indonesian (Historical) is selected
