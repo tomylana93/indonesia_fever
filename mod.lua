@@ -32,6 +32,18 @@ function data()
 					role = "CO-CREATOR",
 					text = "Cargo models and textures",
 				},
+				{
+					name = "Flaconia",
+					role = "CO-CREATOR",
+					text = "Better draft horses (Workshop 3663347620, CC BY-NC 4.0)",
+					tfnetId = 71150,
+					steamProfile = "76561198120836613",
+				},
+				{
+					name = "CreativeMachine",
+					role = "CO-CREATOR",
+					text = "Horse Rig base model (CC BY 4.0)",
+				},
 			},
 			tags = { "script mod", "indonesia", "industry" },
 			params = {
@@ -86,6 +98,9 @@ function data()
 		runFn = function(settings, modParams)
 			game.config.earnAchievementsWithMods = true
 			game.config.industryButton = true
+
+			-- Ported Better draft horses: keep each overridden vehicle in its own set.
+			require("indonesia_fever_draft_horses").install(settings)
 
 			local params = modParams and modParams[getCurrentModId()]
 

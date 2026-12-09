@@ -1,0 +1,15 @@
+Better draft horses
+
+The draft horse model, harness and animation, and the horse-drawn vehicle
+models that use them, come from the Better Draft Horse mod for Transport
+Fever 2 by Flaconia (Fabiano Caputo), Steam Workshop 3663347620, 2025.
+Licensed under Creative Commons Attribution-NonCommercial 4.0:
+https://creativecommons.org/licenses/by-nc/4.0/
+
+"Horse Rig" (https://skfb.ly/6WMBn) by CreativeMachine, used as the base of
+the horse model, is licensed under Creative Commons Attribution 4.0:
+http://creativecommons.org/licenses/by/4.0/
+
+Changes in Indonesia Fever: the Early Start-only coach_01..06.mdl copies and
+the duplicate telega_stake.mdl are not included. The region filter from the
+original mod.lua is kept in res/scripts/indonesia_fever_draft_horses.lua.

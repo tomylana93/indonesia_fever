@@ -47,6 +47,7 @@ Mod Transport Fever 2 bertema Indonesia. Target build game 35924. Status uji tia
 
 - **Jalan per era:** jalan kota versi lama (sampai 1945), menengah (1945–1990) dan baru (sejak 1990), termasuk jalan satu arah. Jalan antarkota tanah (versi lama, termasuk satu arah kecil/sedang/besar) tetap tersedia sepanjang permainan; versi menengah (1945–1990) dan baru (sejak 1990). Jalan tol tersedia sejak 1990.
 - **Batas kecepatan mengikuti Permenhub 111/2015:** jalan kota maks. 50 km/jam (jalan kecil 30), antarkota 40–80 km/jam sesuai ukuran dan era, tol 60–100 km/jam. Batas ini dipilih terhadap kendaraan yang tersedia: kendaraan sebelum 1945 ≤ 60 km/jam, truk/bus 1965–1970 80 km/jam, dan truk 40 ton (sejak 1990, 100 km/jam) hanya mencapai kecepatan penuh di jalan tol.
+- **Kuda penarik lebih bagus:** model, tali kekang dan animasi kuda baru untuk semua kendaraan tarik kuda bawaan (bus, truk, trem dan kereta kuda pribadi), dari mod *Better draft horses* karya Flaconia (CC BY-NC 4.0). Statistik kendaraan tidak berubah; kendaraan hanya tampil di set kendaraan wilayahnya. Nonaktifkan mod aslinya jika masih terpasang.
 - **Tiga depo jalan sesuai era** berdasarkan model depo bawaan.
 - **Sinyal kereta** bergaya Indonesia (ATP Standart signal Daop 2, karya DFN), termasuk versi satu arah.
 
