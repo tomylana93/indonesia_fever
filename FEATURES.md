@@ -53,6 +53,7 @@ Mod Transport Fever 2 bertema Indonesia. Target build game 35924. Status uji tia
 ## Lingkungan
 
 - Material tanah tropis (tanah, kerikil, scree) dan tekstur tanah kawasan industri.
+- Konektor bangunan (jalur pejalan kaki dari bangunan dan stasiun ke jalan) dibuat transparan (tanpa aspal), sehingga tanah di bawahnya terlihat.
 - Opsi **hewan liar**: *Nonaktif* mengatur kepadatan hewan menjadi nol, termasuk hewan dari mod yang memakai sistem spawn game. Hewan yang sudah ada tidak dihapus.
 
 ## Lain-lain
