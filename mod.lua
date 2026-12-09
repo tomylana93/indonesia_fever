@@ -100,11 +100,10 @@ function data()
 					game.config.busLaneYearFrom = 2004
 				end
 
-				-- https://www.wiki.transportfever2.com/doku.php?id=modding:baseconfig
-				-- The engine asserts density > 0 when a map loads, so "Off" uses a
-				-- negligible positive density instead of zero.
+				-- The engine rejects a global populationDensityMultiplier of 0 when a
+				-- map loads, so "Off" zeroes each animal model's own density instead.
 				if params.spawn_animals == 1 then
-					game.config.animal.populationDensityMultiplier = 1e-6
+					addModifier("loadModel", callbacks.animalCallback)
 				end
 
 				-- Load vehicle filter script if Indonesian (Historical) is selected

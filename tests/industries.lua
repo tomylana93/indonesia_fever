@@ -24,13 +24,14 @@ end
 check('all Lua and asset data parse', function()
 	for _, path in ipairs(SYNTAX_FILES) do assert(loadfile(path), path) end
 end)
-check('animal option changes density without filtering models', function()
+check('animal option zeroes model density without filtering models', function()
 	local oldGame, oldId, oldFilter, oldModifier = game, getCurrentModId, addFileFilter, addModifier
 	local ok, err = pcall(function()
 		getCurrentModId = function() return 'indonesia_fever' end
 		addFileFilter = function() error('animal option must not filter resource files') end
-		addModifier = function() end
 		for _, option in ipairs({ 0, 1, 'missing', 'no-mod-params' }) do
+			local modifiers = {}
+			addModifier = function(kind, fn) if kind == 'loadModel' then modifiers[#modifiers + 1] = fn end end
 			game = { config = { animal = { populationDensityMultiplier = 2.5, useLocalSpawning = true } } }
 			local mod = readData('mod.lua')
 			local params = {
@@ -38,8 +39,17 @@ check('animal option changes density without filtering models', function()
 			}
 			if option == 'no-mod-params' then params = nil end
 			mod.runFn({}, params)
-			assert(game.config.animal.populationDensityMultiplier == (option == 1 and 1e-6 or 2.5))
+			-- The engine asserts the global multiplier stays above zero.
+			assert(game.config.animal.populationDensityMultiplier == 2.5)
 			assert(game.config.animal.useLocalSpawning == true)
+			local animal = { metadata = { animal = { config = { density = 4 } } } }
+			local vehicle = { metadata = { transportVehicle = { compartments = {} } } }
+			for _, fn in ipairs(modifiers) do
+				animal = fn('res/models/model/animal/deer.mdl', animal)
+				vehicle = fn('res/models/model/vehicle/x.mdl', vehicle)
+			end
+			assert(animal.metadata.animal.config.density == (option == 1 and 0 or 4))
+			assert(vehicle.metadata.transportVehicle)
 		end
 	end)
 	game, getCurrentModId, addFileFilter, addModifier = oldGame, oldId, oldFilter, oldModifier

@@ -76,6 +76,13 @@ function callbacks.constructionCallback(fileName, data)
 	return data
 end
 
+-- Animals spawn from each model's own density; zero stops new spawns.
+function callbacks.animalCallback(fileName, data)
+	local animal = type(data) == "table" and data.metadata and data.metadata.animal
+	if animal and animal.config then animal.config.density = 0 end
+	return data
+end
+
 -- Cargo families inherit existing space, loading visuals and capacity. Alternatives
 -- share a compartment: this does not add simultaneous payload or change vehicle dates.
 local families = {
