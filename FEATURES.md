@@ -56,6 +56,7 @@ Mod Transport Fever 2 bertema Indonesia. Target build game 35924. Status uji tia
 
 ## Lain-lain
 
+- Waktu game otomatis dijeda (kecepatan 0) setiap kali peta baru atau savegame selesai dimuat.
 - Pencapaian (achievement) tetap bisa diraih saat mod aktif.
 - Teks antarmuka dalam bahasa Inggris dan Indonesia.
 - Ikon kargo seragam dari game-icons.net (CC BY 3.0).
