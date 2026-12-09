@@ -16,7 +16,8 @@ args = parser.parse_args()
 base = args.game_res.resolve()
 if not (base / 'scripts/industryutil.lua').is_file():
     parser.error('--game-res must contain the installed game scripts/industryutil.lua')
-library = ctypes.util.find_library('lua5.4') or ctypes.util.find_library('lua5.3')
+# Linux packages use lua5.x; Windows builds ship lua5x.dll.
+library = next(filter(None, map(ctypes.util.find_library, ('lua5.4', 'lua54', 'lua5.3', 'lua53'))), None)
 if not library:
     parser.error('Install a Lua 5.3/5.4 shared library to run these offline checks')
 lua = ctypes.CDLL(library)

@@ -84,13 +84,13 @@ Dokumentasi teknis acuan: [construction types](https://wiki.transportfever2.com/
 python3 tools/check_industries.py
 # Instalasi Steam lain:
 python3 tools/check_industries.py --game-res '/path/Transport Fever 2/res'
+# Windows (contoh host ini):
+python tools/check_industries.py --game-res 'F:/SteamLibrary/steamapps/common/Transport Fever 2/res'
 ```
 
-Memerlukan Python 3 dan shared library Lua 5.3/5.4. Pemeriksaan membaca arsip/aset game tanpa mengekstrak atau mengubahnya. Implementasi `industryutil` dan `constructionutil` dari game dipakai langsung; iterator/seed bawaan engine disediakan oleh fixture. Native engine, GPU, pathfinding dan ekonomi berjalan tidak disimulasikan.
+Memerlukan Python 3 dan shared library Lua 5.3/5.4 (`liblua5.x` di Linux, `lua54.dll`/`lua53.dll` di PATH Windows). Pemeriksaan membaca arsip/aset game tanpa mengekstrak atau mengubahnya. Implementasi `industryutil` dan `constructionutil` dari game dipakai langsung; iterator/seed bawaan engine disediakan oleh fixture. Native engine, GPU, pathfinding dan ekonomi berjalan tidak disimulasikan.
 
-Hasil lokal terakhir sebelum rantai hasil bumi: 16 kelompok pemeriksaan lulus; 66 industri, 191 tingkat, 62 kargo; 6.355 referensi aset ditemukan. Pemeriksaan mencakup sintaks, resep, kapasitas penyimpanan, tekstur tanah, lokalisasi en/id, jalur pasokan dan tujuan setiap tahun 1850–2030, kompartemen kendaraan, kebutuhan kota, kegagalan command, save/load skrip, serta batas kota industri.
-
-Setelah rantai hasil bumi (9 Desember 2026, host Windows tanpa Python/Lua): `tests/industries.lua` dijalankan dengan fengari (Lua 5.3 berbasis JavaScript). 20 dari 21 kelompok lulus; 73 industri, 207 tingkat, 67 kargo. Satu-satunya kegagalan, batas kota industri, juga muncul pada commit sebelumnya dan disebabkan integer 32-bit fengari pada perhitungan jarak fixture, bukan oleh mod. Pemeriksaan referensi aset `check_industries.py` belum dijalankan ulang; model kargo baru diperiksa manual di `model.zip`.
+Hasil lokal 9 Desember 2026 (Windows, Python 3.15.2, Lua 5.4.6): 21 kelompok pemeriksaan lulus; 73 industri, 207 tingkat, 67 kargo; 6.815 referensi aset ditemukan, tidak ada yang hilang. Pemeriksaan mencakup sintaks, resep, kapasitas penyimpanan, tekstur tanah, lokalisasi en/id, jalur pasokan dan tujuan setiap tahun 1850–2030, kompartemen kendaraan, kebutuhan kota, kegagalan command, save/load skrip, serta batas kota industri.
 
 ## Gerbang playtest yang masih terbuka
 
