@@ -12,6 +12,8 @@ Kemunculan kota industri **nonaktif secara bawaan**. Jika diaktifkan, maksimal t
 
 ## Era dan rantai utama
 
+Diagram alur kargo antarindustri ada di [INDUSTRY_DIAGRAM.md](INDUSTRY_DIAGRAM.md).
+
 | Mulai | Rantai / perubahan | Pertimbangan |
 | --- | --- | --- |
 | 1850 | Padi, peternakan rakyat, perikanan, serat, tekstil, kayu, bata, perkakas, pos | Produksi pangan bisa memakai padi saja, padi dengan susu, daging, atau ikan; susu tidak diwajibkan untuk semua wilayah. |
