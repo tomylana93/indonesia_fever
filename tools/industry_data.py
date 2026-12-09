@@ -51,10 +51,17 @@ def load(game_res):
 	base = Path(game_res).resolve()
 	if not (base / 'scripts/industryutil.lua').is_file():
 		raise SystemExit('--game-res must contain the installed game scripts/industryutil.lua')
+	files = sorted(p.relative_to(root).as_posix() for p in (root / 'res/construction/industry').glob('*.con'))
+	source = '\n'.join(['GAME_RES = ' + json.dumps(base.as_posix()), 'INDUSTRY_FILES = {' + ','.join(map(json.dumps, files)) + '}', DUMP])
+	return json.loads(run_lua(source))
+
+
+def run_lua(source):
+	"""Run a Lua chunk from the mod root and return the string it returns."""
 	# Linux packages use lua5.x; Windows builds ship lua5x.dll.
 	library = next(filter(None, map(ctypes.util.find_library, ('lua5.4', 'lua54', 'lua5.3', 'lua53'))), None)
 	if not library:
-		raise SystemExit('Install a Lua 5.3/5.4 shared library to read the industry recipes')
+		raise SystemExit('Install a Lua 5.3/5.4 shared library to read the mod configs')
 	lua = ctypes.CDLL(library)
 	lua.luaL_newstate.restype = ctypes.c_void_p
 	lua.luaL_openlibs.argtypes = [ctypes.c_void_p]
@@ -64,18 +71,16 @@ def load(game_res):
 	lua.lua_tolstring.restype = ctypes.c_char_p
 	lua.lua_close.argtypes = [ctypes.c_void_p]
 
-	files = sorted(p.relative_to(root).as_posix() for p in (root / 'res/construction/industry').glob('*.con'))
-	source = '\n'.join(['GAME_RES = ' + json.dumps(base.as_posix()), 'INDUSTRY_FILES = {' + ','.join(map(json.dumps, files)) + '}', DUMP]).encode()
 	cwd = os.getcwd()
 	state = lua.luaL_newstate()
 	lua.luaL_openlibs(state)
 	os.chdir(root)
 	try:
-		code = lua.luaL_loadstring(state, source) or lua.lua_pcallk(state, 0, 1, 0, 0, None)
+		code = lua.luaL_loadstring(state, source.encode()) or lua.lua_pcallk(state, 0, 1, 0, 0, None)
 		result = lua.lua_tolstring(state, -1, None).decode()
 		if code:
 			raise SystemExit(result)
 	finally:
 		lua.lua_close(state)
 		os.chdir(cwd)
-	return json.loads(result)
+	return result

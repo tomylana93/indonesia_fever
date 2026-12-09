@@ -60,6 +60,7 @@ Mod Transport Fever 2 bertema Indonesia. Target build game 35924. Status uji tia
 - Teks antarmuka dalam bahasa Inggris dan Indonesia.
 - Ikon kargo seragam dari game-icons.net (CC BY 3.0).
 - Gambar menu industri seragam untuk ke-73 industri: glyph bangunan di atas warna kategori menu, dengan ikon kargo input → output dari resepnya.
+- Gambar menu jalan seragam untuk ke-33 jalan dan pintu masuk depo, dengan gaya kartu yang sama: jalan dalam perspektif sesuai lebar, jumlah lajur, marka dan permukaan eranya (batu/tanah, garis tengah, marka lengkap), panah untuk jalan satu arah, serta tahun ketersediaan dan rambu batas kecepatan.
 
 ## Opsi mod
 
@@ -79,5 +80,6 @@ Perubahan opsi berlaku setelah game dimuat ulang.
 - `tools/check_industries.py`: pemeriksaan offline industri, kargo, aset, resep, lokalisasi, kendaraan dan state skrip.
 - `tools/make_cargo_icons.py`: membuat ulang ikon kargo.
 - `tools/make_industry_icons.py`: membuat ulang gambar menu industri dari resep dan ikon kargo.
+- `tools/make_street_icons.py`: membuat ulang gambar menu jalan dari konfigurasi jalan.
 - `tools/make_industry_diagram.py`: membuat ulang diagram industri dari resep.
-- `tools/industry_data.py`: pembaca resep industri bersama untuk kedua generator di atas.
+- `tools/industry_data.py`: pembaca resep industri dan penjalan Lua bersama untuk generator di atas.

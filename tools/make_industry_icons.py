@@ -68,18 +68,23 @@ def rgb(colour):
 
 
 def background(category):
-	top, bottom = map(rgb, CATEGORY[category])
+	return card(*CATEGORY[category])
+
+
+def card(top, bottom):
+	"""A W×H card (supersampled) with a top-to-bottom gradient and a soft light near the top."""
+	top, bottom = rgb(top), rgb(bottom)
 	grad = Image.new('RGB', (1, H * S))
 	for y in range(H * S):
 		f = y / (H * S - 1)
 		grad.putpixel((0, y), tuple(round(a + (b - a) * f) for a, b in zip(top, bottom)))
-	card = grad.resize((W * S, H * S)).convert('RGBA')
+	image = grad.resize((W * S, H * S)).convert('RGBA')
 	# Soft light behind the glyph.
-	glow = Image.new('L', card.size)
+	glow = Image.new('L', image.size)
 	ImageDraw.Draw(glow).ellipse((W * S * 0.22, -H * S * 0.25, W * S * 0.78, H * S * 0.85), fill=70)
 	glow = glow.filter(ImageFilter.GaussianBlur(28 * S))
-	card.alpha_composite(Image.merge('RGBA', (*[Image.new('L', card.size, 255)] * 3, glow)))
-	return card
+	image.alpha_composite(Image.merge('RGBA', (*[Image.new('L', image.size, 255)] * 3, glow)))
+	return image
 
 
 def glyph(name, box):
