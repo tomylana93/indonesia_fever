@@ -36,7 +36,6 @@ function data()
 			if game.config._IndonesiaFever_TownSpawning == 1 then scanIndustries() end
 			if not game.config._IndonesiaFever_TownTuning then towns.updateTownGoods(state) end
 		end,
-		guiUpdate = function() end,
 		save = function() return state end,
 		load = function(saved)
 			towns.reset()

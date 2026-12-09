@@ -105,8 +105,4 @@ function towns.reset()
 	pending, pendingTown, cursor = {}, false, 1
 end
 
-function towns.reset()
-	pending, pendingTown, cursor = {}, false, 1
-end
-
 return towns
