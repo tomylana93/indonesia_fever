@@ -1,0 +1,80 @@
+# Fitur Indonesia Fever
+
+Mod Transport Fever 2 bertema Indonesia. Target build game 35924. Status uji tiap fitur ada di [INDUSTRIES.md](INDUSTRIES.md) dan [AGENTS.md](AGENTS.md); banyak fitur baru lulus pemeriksaan offline tetapi belum diuji bermain langsung.
+
+## Sistem industri
+
+- **73 industri dan 67 kargo** dari 1850 sampai sekarang, berbasis Yeol's Senseless Industries 2.21a. Dipakai sebagai pengganti sistem Yeol, bukan bersamaan.
+- **Rantai khas Indonesia:**
+  - padi, ternak dan ikan menjadi pangan;
+  - perkebunan sawit (1911) menghasilkan CPO, yang diolah menjadi minyak goreng atau biodiesel (2006);
+  - kopi, tebu → gula, tembakau (1863) dan teh (1870) dikirim ke gudang ekspor hasil bumi;
+  - tembakau, dengan atau tanpa kertas, menjadi rokok kretek (1906);
+  - timah (1850), bauksit (1935), nikel (1978), tembaga (1950) dan aluminium (1982);
+  - minyak bumi sejak 1885, kilang sejak 1900.
+- **Ketersediaan mengikuti era.** Industri baru hanya muncul setelah tahun mulainya; beberapa industri lama berhenti muncul (misalnya perkebunan rakyat sampai 1901).
+- **Resep alternatif** supaya rantai tidak mudah putus, misalnya pangan dari padi saja, dan kaleng dari baja + timah atau dari aluminium.
+- **Gudang ekspor** sebagai tujuan akhir bagi timah, bauksit, minyak mentah, mobil, barang transit dan hasil perkebunan.
+- **Limbah dan daur ulang:** sampah kota ke TPA, insinerator, pusat daur ulang (mengembalikan baja, kertas, plastik dan kaca) dan pengolahan residu (2020).
+- **Pos:** percetakan dan kantor sortir mengubah surat dari kota menjadi surat yang diantar kembali ke kota.
+- **Kebutuhan kota bertahap** menurut tahun dan populasi: barang konsumen dan barang industri sejak 1850, lalu barang mekanis, mobil, barang modern, barang TI dan perangkat elektronik.
+- **Kendaraan bawaan bisa mengangkut kargo baru** di kompartemen yang sesuai, tanpa menambah kapasitas.
+- **Tombol industri** di toolbar diaktifkan.
+- **Kategori menu industri:** bahan mentah, pengolahan, distribusi dan pemerintahan.
+- Diagram alur kargo: [INDUSTRY_DIAGRAM.md](INDUSTRY_DIAGRAM.md). Takaran, keseimbangan dan alasan sejarah: [INDUSTRIES.md](INDUSTRIES.md).
+
+## Kota industri (opsional)
+
+- Opsi **Town spawning**, nonaktif secara bawaan.
+- Jika aktif, maksimal 3 kota kecil baru muncul dekat pabrik yang sudah berkembang, minimal 2 km dari kota lain.
+- Pengelolaan kebutuhan kota dimatikan otomatis jika mod Town Tuning terdeteksi.
+
+## Nama Indonesia
+
+- Generator nama Indonesia untuk kota, jalan dan orang (nama depan laki-laki dan perempuan serta nama belakang).
+- Pilih set nama "indonesia" saat membuat peta.
+
+## Kendaraan dan infrastruktur historis
+
+- **Set kendaraan:** opsi *Historis* hanya menyisakan kendaraan bawaan yang cocok dengan konteks Indonesia (89 model dan 6 kereta rangkaian). Kendaraan dari mod lain tetap tersedia.
+- **Tahun infrastruktur yang bisa diatur:**
+
+  | Opsi | Bawaan game | Historis |
+  | --- | --- | --- |
+  | Trem listrik | 1875 | 1899 |
+  | Elektrifikasi rel | 1910 | 1925 |
+  | Jalur bus | 1925 | 2004 |
+
+- **Jalan per era:** jalan kota dan antarkota versi lama (sampai 1945), menengah (1945–1990) dan baru (sejak 1990), termasuk jalan satu arah.
+- **Tiga depo jalan sesuai era** berdasarkan model depo bawaan.
+- **Sinyal kereta** bergaya Indonesia (ATP Standart signal Daop 2, karya DFN), termasuk versi satu arah.
+
+## Lingkungan
+
+- Material tanah tropis (tanah, kerikil, scree) dan tekstur tanah kawasan industri.
+- Opsi **hewan liar**: *Nonaktif* mengatur kepadatan hewan menjadi nol, termasuk hewan dari mod yang memakai sistem spawn game. Hewan yang sudah ada tidak dihapus.
+
+## Lain-lain
+
+- Pencapaian (achievement) tetap bisa diraih saat mod aktif.
+- Teks antarmuka dalam bahasa Inggris dan Indonesia.
+- Ikon kargo seragam dari game-icons.net (CC BY 3.0).
+
+## Opsi mod
+
+| Opsi | Pilihan | Bawaan |
+| --- | --- | --- |
+| Elektrifikasi trem | Bawaan (1875) / Historis (1899) | Historis |
+| Elektrifikasi rel | Bawaan (1910) / Historis (1925) | Historis |
+| Jalur bus | Bawaan (1925) / Historis (2004) | Historis |
+| Set kendaraan | Bawaan / Historis | Historis |
+| Hewan liar | Aktif / Nonaktif | Aktif |
+| Town spawning | Tidak / Ya | Tidak |
+
+Perubahan opsi berlaku setelah game dimuat ulang.
+
+## Alat pengembang
+
+- `tools/check_industries.py`: pemeriksaan offline industri, kargo, aset, resep, lokalisasi, kendaraan dan state skrip.
+- `tools/make_cargo_icons.py`: membuat ulang ikon kargo.
+- `tools/make_industry_diagram.py`: membuat ulang diagram industri dari resep.
