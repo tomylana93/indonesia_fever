@@ -3,8 +3,6 @@ local industries = require "indonesia_fever_industries"
 
 local state = { industryTowns = {}, townsCargoNeeds = {}, industryInitialized = true }
 local nextTime = 0
--- Engine-thread only, not saved: pause once on the first tick after a map loads.
-local pausedOnLoad = false
 local constructionIds, constructionIndex
 
 local function onIndustry(constr)
@@ -32,10 +30,6 @@ end
 function data()
 	return {
 		update = function()
-			if not pausedOnLoad then
-				pausedOnLoad = true
-				game.interface.setGameSpeed(0)
-			end
 			local time = game.interface.getGameTime().time
 			if time < nextTime then return end
 			nextTime = time + 10

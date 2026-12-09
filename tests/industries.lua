@@ -373,15 +373,19 @@ check('save load never rebuilds industries and disabled spawning avoids scans', 
 	townFixture(1850, 100, true)
 	game.interface.upgradeConstruction = function() error('unsafe industry rebuild') end
 	game.interface.getEntities = function() error('unnecessary construction scan') end
-	local speeds = {}
-	game.interface.setGameSpeed = function(speed) speeds[#speeds + 1] = speed end
 	local script = readData('res/config/game_script/indonesia_fever_industry.lua')
 	script.load({ industryInitialized = false, industryTowns = { 100 } })
 	script.update()
-	script.update()
-	assert(#speeds == 1 and speeds[1] == 0, 'game should pause once after map load')
 	local saved = script.save()
 	assert(saved.industryInitialized and saved.industryTowns[1] == 100 and saved.townsCargoNeeds[42])
+end)
+check('game pauses once after a map finishes loading', function()
+	local speeds = {}
+	game.interface.setGameSpeed = function(speed) speeds[#speeds + 1] = speed end
+	local script = readData('res/config/game_script/indonesia_fever_pause.lua')
+	script.update()
+	script.update()
+	assert(#speeds == 1 and speeds[1] == 0, 'game should pause once after map load')
 end)
 check('industrial town spawning has a hard cap and waits for command success', function()
 	townFixture(2000, 100, true)
