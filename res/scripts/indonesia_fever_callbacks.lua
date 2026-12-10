@@ -12,7 +12,7 @@ end
 function callbacks.constructionCallback(fileName, data)
 	local resource = fileName:gsub("\\", "/"):gsub("^res/", ""):gsub("^construction/", "")
 	if resource == "station/street/modular_terminal.con" and type(data) == "table" then
-		return truckStation.adjust(data, fileName)
+		return truckStation.adjust(data)
 	end
 	if type(data) ~= "table" or type(data.updateFn) ~= "function" then return data end
 	local original = data.updateFn
