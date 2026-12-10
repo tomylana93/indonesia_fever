@@ -1,5 +1,6 @@
 local util = require "indonesia_fever_util"
 local industries = require "indonesia_fever_industries"
+local truckStation = require "indonesia_fever_truck_station"
 local callbacks = {}
 
 local function bucket(fileName, seed, salt)
@@ -9,6 +10,10 @@ local function bucket(fileName, seed, salt)
 end
 
 function callbacks.constructionCallback(fileName, data)
+	local resource = fileName:gsub("\\", "/"):gsub("^res/", ""):gsub("^construction/", "")
+	if resource == "station/street/modular_terminal.con" and type(data) == "table" then
+		return truckStation.adjust(data, fileName)
+	end
 	if type(data) ~= "table" or type(data.updateFn) ~= "function" then return data end
 	local original = data.updateFn
 	if data.type == "TOWN_BUILDING" then

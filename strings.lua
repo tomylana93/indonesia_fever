@@ -1,6 +1,8 @@
 function data()
 	return {
 		en = {
+			["Los Angkutan"] = "Los Angkutan",
+			["Early road cargo station with a dirt yard and a station name board."] = "Early road cargo station with a dirt yard and a station name board.",
 			["Neighborhood street"] = "Neighborhood street",
 			["Plantation road"] = "Plantation road",
 			["Extra-large highway"] = "Extra-large highway",
@@ -262,6 +264,8 @@ function data()
 			["Three-lane one-way country road with a speed limit of %2%."] = "Three-lane one-way country road with a speed limit of %2%.",
 		},
 		id = {
+			["Los Angkutan"] = "Los Angkutan",
+			["Early road cargo station with a dirt yard and a station name board."] = "Stasiun kargo jalan era awal dengan pelataran tanah dan papan nama.",
 			["Neighborhood street"] = "Jalan lingkungan",
 			["Plantation road"] = "Jalan perkebunan",
 			["Extra-large highway"] = "Jalan tol ekstra besar",
