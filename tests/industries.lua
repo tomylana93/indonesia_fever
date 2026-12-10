@@ -103,6 +103,68 @@ check('all industries load with installed industryutil', function()
 	end
 end)
 local cb = require 'indonesia_fever_callbacks'
+check('truck station options localize and use the current construction era', function()
+	local labels = readData('strings.lua')
+	local lamp = 'station/rail/asset/cargo_lamps.mdl'
+	local construction = {
+		constructionTemplates = {
+			{ constructionType = 'STREET_STATION', availability = { yearFrom = 1850 }, data = { params = {} } },
+		},
+		updateFn = function(params)
+			local result = {
+				erastr = params.era,
+				stations = { { tag = 0 } },
+				groundFaces = {},
+				models = { { id = 'terminal' } },
+				edgeLists = {
+					{ type = 'STREET', params = { type = 'street_station/entrance_old.lua' } },
+				},
+				leftLen = 0,
+				rightLen = 0,
+				coordI2variantAndPos = { [0] = { 1, 15 } },
+			}
+			result.terminateConstructionHook = function()
+				table.insert(result.models, { id = lamp, tag = 'platform', transf = { [13] = 15, [14] = 0, [15] = 0.34 } })
+			end
+			return result
+		end,
+	}
+	local cases = {
+		{ 1850, 'era_a/', 'old', 'asset/industry/wooden_shed_02.mdl' },
+		{ 1950, 'era_b/', 'mid', 'station/road/streetstation/asset/shelter_era_b_l_1.mdl' },
+		{ 2000, 'era_c/', 'new', 'station/road/streetstation/asset/shelter_era_c_l_1.mdl' },
+	}
+	for _, era in ipairs(cases) do
+		table.insert(construction.constructionTemplates, {
+			constructionType = 'STREET_STATION_CARGO',
+			availability = { yearFrom = era[1] },
+			data = { params = { { key = 'platL', defaultIndex = 1 } } },
+		})
+	end
+	cb.constructionCallback('res/construction/station/street/modular_terminal.con', construction)
+	assert(#construction.constructionTemplates[1].data.params == 0)
+	for index, era in ipairs(cases) do
+		local options = construction.constructionTemplates[index + 1].data.params
+		assert(options[1].defaultIndex == (index == 1 and 0 or 1))
+		for optionIndex = 2, 3 do
+			local option = options[optionIndex]
+			for _, locale in ipairs({ 'en', 'id' }) do
+				assert(labels[locale][option.name], option.name)
+				for _, value in ipairs(option.values) do assert(labels[locale][value], value) end
+			end
+		end
+		local result = construction.updateFn({
+			era = era[2], year = era[1], indonesiaFeverAccessRoad = 0, indonesiaFeverFence = 1,
+		})
+		result.terminateConstructionHook()
+		assert(result.edgeLists[1].params.type == 'standard/country_x_small_' .. era[3] .. '.lua')
+		assert(result.models[1].id == 'terminal')
+		local shelterIndex = index == 1 and 2 or 3
+		assert(result.models[shelterIndex].id == era[4])
+		assert(result.models[shelterIndex].tag == 'platform')
+		assert(result.models[#result.models].id == 'asset/fence_wood.mdl')
+	end
+end)
 check('foreign industry is unchanged', function()
 	local con = { type = 'INDUSTRY', updateFn = function() return { rule = { capacity = 100 } } end }
 	local original = con.updateFn
