@@ -92,14 +92,21 @@ material(roads['standard/town_medium_new.lua'], 'crossingCrosswalk', 'zebra_cros
 material(roads['standard/town_large_new.lua'], 'streetStripeMedian', 'urban_large_median')
 material(roads['standard/country_large_new.lua'], 'streetStripeMedian', 'country_large_median')
 material(roads['standard/country_medium_new.lua'], 'streetStripeMedian', 'country_dash')
-material(roads['standard/country_large_new.lua'], 'streetBorder', 'country_edge')
-material(roads['standard/town_large_new.lua'], 'streetBorder', 'urban_edge')
 for path, road in pairs(roads) do
+	local category = road.categories[1]
+	local primary = path:find('_medium_', 1, true) or path:find('_large_', 1, true)
+	if category == 'highway' or (path:match('^standard/') and primary and road.yearFrom >= 1925) then
+		local edge = road.country and 'country_edge' or 'urban_edge'
+		material(road, 'streetBorder', edge)
+		if road.materials.junctionBorder then
+			material(road, 'junctionBorder', edge)
+		end
+	end
 	if path:match('^standard/town_.*_new%.lua$') then
 		material(road, 'sidewalkBorderInner', 'curb_black_white_top')
 		material(road, 'sidewalkCurb', 'curb_black_white_face')
 	end
-	if road.categories[1] == 'highway' then
+	if category == 'highway' then
 		assert(road.yearFrom >= 1978 and road.aiLock and road.laneConfig, path)
 	end
 	if road.laneConfig then

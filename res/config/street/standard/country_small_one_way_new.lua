@@ -23,8 +23,8 @@ return {
 			size = { 8.0, 8.0 }
 		},
 		streetBorder = {
-			name = "street/country_new_small_street_border.mtl",
-			size = { 9.0, 0.56 }
+			name = "street/indonesia_fever/country_edge.mtl",
+			size = { 24, 0.459 }
 		},
 		streetLane = {
 			name = "street/country_new_medium_lane.mtl",
@@ -48,8 +48,8 @@ return {
 			size = { 2.0, 2.0 }
 		},
 		junctionBorder = {
-			name = "street/country_new_small_street_border.mtl",
-			size = { 9.0, 0.56 }
+			name = "street/indonesia_fever/country_edge.mtl",
+			size = { 24, 0.459 }
 		},
 		crossingLane = {
 			name = "street/country_new_medium_lane.mtl",

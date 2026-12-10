@@ -20,8 +20,8 @@ return {
 			size = { 8.0, 8.0 }
 		},
 		streetBorder = {
-			name = "street/new_medium_border.mtl",
-			size = { 2.0, .3 }
+			name = "street/indonesia_fever/urban_edge.mtl",
+			size = { 6.0, .5 }
 		},
 		streetLane = {
 			name = "street/new_medium_lane.mtl",

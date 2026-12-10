@@ -14,7 +14,8 @@ ROAD_FILE = DOCUMENTS / 'road_status_current.csv'
 VEHICLE_FILE = DOCUMENTS / 'vehicle_status_current.csv'
 ROAD_COLUMNS = ('file', 'scope', 'era_label', 'year_from', 'year_to', 'category',
                 'flow', 'width_class', 'lanes', 'street_width', 'sidewalk_width',
-                'speed', 'type', 'name', 'cost', 'ai_lock', 'street_paving', 'surface', 'sidewalk_paving')
+                'speed', 'type', 'name', 'cost', 'ai_lock', 'street_paving', 'surface', 'sidewalk_paving',
+                'border', 'junction_border', 'edge_marking')
 VEHICLE_COLUMNS = ('file', 'kind', 'year_from', 'year_to', 'top_speed_kmh', 'weight')
 FILTER = '''
 package.path = 'res/scripts/?.lua;' .. package.path

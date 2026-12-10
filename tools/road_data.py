@@ -30,6 +30,7 @@ for _, path in ipairs(STREET_FILES) do
 		year_from = s.yearFrom, year_to = s.yearTo, ai_lock = s.aiLock,
 		street_paving = material('streetPaving'), median = material('streetStripeMedian'),
 		stripe = material('streetStripe'), border = material('streetBorder'),
+		junction_border = material('junctionBorder'),
 		sidewalk_paving = material('sidewalkPaving'),
 	}
 	local fields = {}
@@ -66,5 +67,5 @@ def load_roads():
             road['surface'] = 'asphalt'
         road['edge_marking'] = any(
             road['border'].endswith('/' + name + '.mtl')
-            for name in ('country_new_large_border', 'new_large_border', 'country_edge', 'urban_edge'))
+            for name in ('country_edge', 'urban_edge'))
     return roads
