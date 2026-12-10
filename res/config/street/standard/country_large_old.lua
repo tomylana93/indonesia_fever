@@ -17,7 +17,7 @@ return {
 	sidewalkFillGroundTex = "country_sidewalk.lua",
 	materials = {
 		streetPaving = {
-			name = "street/country_old_medium_paving.mtl"
+			name = "street/indonesia_fever/dirt_road.mtl"
 		},
 		streetBorder = {
 			name = "",

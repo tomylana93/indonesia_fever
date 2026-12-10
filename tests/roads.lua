@@ -53,7 +53,8 @@ for family, eras in pairs(expected) do
 				local road = exact(path, year, pair[1], pair[2], lanes[index], widths[index])
 				assert(road.categories[1] == (family == 'country' and 'country' or 'urban'), path)
 				assert(road.country == (family == 'country'), path)
-				if surfacing[era] then material(road, 'streetPaving', surfacing[era]) end
+				local surface = surfacing[era] or (family == 'country' and 'dirt_road' or 'stone_road')
+				material(road, 'streetPaving', surface)
 				if family == 'town' and era ~= 'old' then
 					material(road, 'sidewalkPaving', era == 'new' and 'sidewalk_pavers' or 'sidewalk_concrete')
 				end
@@ -85,8 +86,19 @@ for _, path in ipairs(oldPaths) do assert(roads[path], 'Missing legacy resource:
 for i, size in ipairs({ 'small', 'medium', 'large' }) do
 	local road = assert(roads['standard/country_' .. size .. '_one_way_old.lua'], size)
 	assert(road.yearFrom == 1850 and road.yearTo == 0 and #road.laneConfig == i + 2, size)
+	material(road, 'streetPaving', 'dirt_road')
 end
+material(roads['standard/town_medium_new.lua'], 'crossingCrosswalk', 'zebra_crosswalk')
+material(roads['standard/town_large_new.lua'], 'streetStripeMedian', 'urban_large_median')
+material(roads['standard/country_large_new.lua'], 'streetStripeMedian', 'country_large_median')
+material(roads['standard/country_medium_new.lua'], 'streetStripeMedian', 'country_dash')
+material(roads['standard/country_large_new.lua'], 'streetBorder', 'country_edge')
+material(roads['standard/town_large_new.lua'], 'streetBorder', 'urban_edge')
 for path, road in pairs(roads) do
+	if path:match('^standard/town_.*_new%.lua$') then
+		material(road, 'sidewalkBorderInner', 'curb_black_white_top')
+		material(road, 'sidewalkCurb', 'curb_black_white_face')
+	end
 	if road.categories[1] == 'highway' then
 		assert(road.yearFrom >= 1978 and road.aiLock and road.laneConfig, path)
 	end

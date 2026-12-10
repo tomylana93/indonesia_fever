@@ -16,8 +16,8 @@ return {
 	borderGroundTex = "street_border.lua",
 	materials = {
 		streetPaving = {
-			name = "street/old_medium_paving.mtl",
-			size = { 12.0, 12.0 }
+			name = "street/indonesia_fever/stone_road.mtl",
+			size = { 3.0, 3.0 }
 		},
 		streetBorder = {
 			name = "street/old_medium_border.mtl",

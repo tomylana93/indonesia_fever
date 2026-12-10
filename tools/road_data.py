@@ -54,9 +54,9 @@ def load_roads():
         road['era_label'] = {1925: 'era_a_plus', 1965: 'era_b_plus', 1978: 'era_b_expressway'}.get(
             road['from'], {'old': 'era_a', 'mid': 'era_b', 'new': 'era_c'}.get(era, era))
         paving = road['street_paving']
-        if 'country_old_' in paving:
+        if 'country_old_' in paving or paving.endswith('/dirt_road.mtl'):
             road['surface'] = 'dirt'
-        elif '/old_' in paving:
+        elif '/old_' in paving or paving.endswith('/stone_road.mtl'):
             road['surface'] = 'stone'
         elif 'early_asphalt' in paving or 'early_expressway' in paving:
             road['surface'] = 'early_asphalt'
@@ -66,5 +66,5 @@ def load_roads():
             road['surface'] = 'asphalt'
         road['edge_marking'] = any(
             road['border'].endswith('/' + name + '.mtl')
-            for name in ('country_new_large_border', 'new_large_border'))
+            for name in ('country_new_large_border', 'new_large_border', 'country_edge', 'urban_edge'))
     return roads

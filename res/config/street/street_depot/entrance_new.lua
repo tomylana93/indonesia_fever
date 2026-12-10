@@ -16,7 +16,7 @@ return {
 	borderGroundTex = "street_border.lua",
 	materials = {
 		streetPaving = {
-			name = "street/country_new_medium_paving.mtl",
+			name = "street/indonesia_fever/modern_asphalt.mtl",
 			size = { 8.0, 8.0 }
 		},
 		streetBorder = {
@@ -31,7 +31,7 @@ return {
 
 		},
 		streetStripeMedian = {
-			name = "street/new_medium_stripes.mtl",
+			name = "street/indonesia_fever/urban_dash.mtl",
 			size = { 8.0, .5 }
 		},
 		streetTram = {
@@ -62,7 +62,7 @@ return {
 			size = { 2.0, 2.0 }
 		},
 		crossingCrosswalk = {
-			name = "street/new_medium_crosswalk.mtl",
+			name = "street/indonesia_fever/zebra_crosswalk.mtl",
 			size = { 3.0, 2.5 }
 		},
 		crossingStopline = {
@@ -70,22 +70,22 @@ return {
 			size = { 6.0, .5 }
 		},
 		sidewalkPaving = {
-			name = "street/new_medium_sidewalk.mtl",
-			size = { 4.0, 4.0 }
+			name = "street/indonesia_fever/sidewalk_pavers.mtl",
+			size = { 2.0, 2.0 }
 		},
 		sidewalkLane = {
 
 		},
 		sidewalkBorderInner = {
-			name = "street/new_medium_sidewalk_border_inner.mtl",
-			size = { 3, 0.6 }
+			name = "street/indonesia_fever/curb_black_white_top.mtl",
+			size = { 3, 0.18 }
 		},
 		sidewalkBorderOuter = {
 			name = "street/new_medium_sidewalk_border_outer.mtl",
 			size = { 8.0, 0.41602 }
 		},
 		sidewalkCurb = {
-			name = "street/new_medium_sidewalk_curb.mtl",
+			name = "street/indonesia_fever/curb_black_white_face.mtl",
 			size = { 3, .35 }
 		},
 		sidewalkWall = {

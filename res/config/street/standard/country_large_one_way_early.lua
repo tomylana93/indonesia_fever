@@ -33,7 +33,7 @@ return {
 			size = { 3.0, 3.0 }
 		},
 		streetStripe = {
-			name = "street/country_new_medium_stripes.mtl",
+			name = "street/indonesia_fever/country_dash.mtl",
 			size = { 32.0, .5 }
 		},
 		streetTram = {

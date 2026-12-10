@@ -2,6 +2,12 @@ function data()
 return {
 	order = 0,
 	params = {
+		albedo_scale = {
+			albedoScale = { 1, 1, 1, },
+		},
+		ambient_occlusion_scale = {
+			ambientOcclusionScale = 1,
+		},
 		fade_out_range = {
 			fadeOutEndDist = 20000,
 			fadeOutStartDist = 10000,
@@ -32,7 +38,7 @@ return {
 			wrapT = "REPEAT",
 		},
 		map_op_2 = {
-			fileName = "models/industry/overlay_textures/small_08.dds",
+			fileName = "streets/new_overlay.dds",
 			type = "TWOD",
 			wrapS = "REPEAT",
 			wrapT = "REPEAT",
@@ -43,14 +49,14 @@ return {
 		operation_1 = {
 			mode = "WORLD_XY",
 			op = "OVERLAY",
-			opacity = 0.20000000298023,
+			opacity = 0.10000000149012,
 			scale = { 0.0049999998882413, 0.0049999998882413, },
 		},
 		operation_2 = {
 			mode = "WORLD_XY",
 			op = "OVERLAY",
-			opacity = 0.10000000149012,
-			scale = { 0.020833333954215, 0.020833333954215, },
+			opacity = 0.40000000596046,
+			scale = { 0.0049999998882413, 0.0049999998882413, },
 		},
 		polygon_offset = {
 			factor = -2,

@@ -19,11 +19,11 @@ return {
 			size = { 8.0, 8.0 }
 		},
 		streetBorder = {
-			name = "street/country_new_large_border.mtl",
+			name = "street/indonesia_fever/country_edge.mtl",
 			size = { 24, 0.459 }
 		},
 		junctionBorder = {
-			name = "street/country_new_large_border.mtl",
+			name = "street/indonesia_fever/country_edge.mtl",
 			size = { 24, 0.459 }
 		},
 		streetLane = {
@@ -34,7 +34,7 @@ return {
 
 		},
 		streetStripeMedian = {
-			name = "street/country_new_medium_stripes.mtl",
+			name = "street/indonesia_fever/country_dash.mtl",
 			size = { 32.0, .5 }
 		},
 		streetTram = {

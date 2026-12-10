@@ -31,7 +31,7 @@ return {
 
 		},
 		streetStripeMedian = {
-			name = "street/new_medium_stripes.mtl",
+			name = "street/indonesia_fever/urban_dash.mtl",
 			size = { 8.0, .5 }
 		},
 		streetTram = {
@@ -62,7 +62,7 @@ return {
 			size = { 2.0, 2.0 }
 		},
 		crossingCrosswalk = {
-			name = "street/new_medium_crosswalk.mtl",
+			name = "street/indonesia_fever/zebra_crosswalk.mtl",
 			size = { 3.0, 2.5 }
 		},
 		crossingStopline = {

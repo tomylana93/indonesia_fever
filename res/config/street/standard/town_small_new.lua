@@ -71,12 +71,16 @@ return {
 		sidewalkLane = {
 
 		},
+		sidewalkBorderInner = {
+			name = "street/indonesia_fever/curb_black_white_top.mtl",
+			size = { 3, 0.18 }
+		},
 		sidewalkBorderOuter = {
 			name = "street/new_small_sidewalk_border_outer.mtl",
 			size = { 16.0, 0.3 }
 		},
 		sidewalkCurb = {
-			name = "street/new_medium_sidewalk_curb.mtl",
+			name = "street/indonesia_fever/curb_black_white_face.mtl",
 			size = { 3, .3 }
 		},
 		sidewalkWall = {

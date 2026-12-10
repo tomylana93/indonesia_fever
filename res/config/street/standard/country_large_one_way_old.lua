@@ -21,7 +21,7 @@ return {
 	categories = { "one-way" },
 	materials = {
 		streetPaving = {
-			name = "street/country_old_medium_paving.mtl",
+			name = "street/indonesia_fever/dirt_road.mtl",
 			size = { 8.0, 8.0 }
 		},
 		streetBorder = {
