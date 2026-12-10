@@ -12,18 +12,18 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 from industry_data import DEFAULT_GAME_RES, root
 
 SIZE = 512
-# Base RGB, coarse variation, fine aggregate, gloss and seed.
+# Base RGB, wear, fine aggregate, gloss and seed.
 SURFACES = {
-    'dirt_road': ((112, 86, 66), 18, 17, 12, 1850),
-    'stone_road': ((111, 107, 101), 8, 11, 18, 1851),
-    'early_asphalt': ((104, 99, 92), 17, 15, 28, 1925),
-    'conventional_asphalt': ((95, 92, 88), 12, 12, 34, 1945),
-    'early_expressway': ((83, 81, 79), 9, 10, 40, 1978),
-    'modern_asphalt': ((76, 76, 77), 7, 8, 47, 1990),
+    'dirt_road': ((108, 96, 83), 7, 15, 12, 1850),
+    'stone_road': ((102, 99, 93), 5, 11, 18, 1851),
+    'early_asphalt': ((94, 91, 86), 5, 14, 28, 1925),
+    'conventional_asphalt': ((88, 86, 83), 4, 12, 34, 1945),
+    'early_expressway': ((83, 81, 79), 4, 10, 40, 1978),
+    'modern_asphalt': ((77, 76, 76), 3, 8, 47, 1990),
 }
 SIDEWALKS = {
-    'sidewalk_concrete': ((118, 115, 108), 5, 9, 26, 1946),
-    'sidewalk_pavers': ((113, 111, 107), 6, 10, 21, 2004),
+    'sidewalk_concrete': ((111, 110, 106), 3, 9, 26, 1946),
+    'sidewalk_pavers': ((109, 108, 105), 3, 10, 21, 2004),
 }
 PAVING_TEMPLATES = {
     'dirt_road': ('country_old_medium_paving', 'country_old_medium_paving', 'metal_gloss_ao'),
@@ -93,15 +93,17 @@ def write_dds(image, path, pixel_format='DXT1'):
     path.write_bytes(header + b''.join(level[header_length:] for level in levels))
 
 
-def maps(rgb, coarse, fine, gloss, seed, blocks_layout=None):
+def maps(rgb, wear_strength, fine, gloss, seed, blocks_layout=None):
     rng = Random(seed)
-    wear = periodic_noise(rng, 8).tobytes()
+    # Keep large-scale variation in the stock world-space overlays. Low-contrast
+    # wear at two smaller scales avoids obvious repetition in the paving UVs.
+    wear = Image.blend(periodic_noise(rng, 19), periodic_noise(rng, 53), 0.4).tobytes()
     aggregate = periodic_noise(rng, 192)
     detail = aggregate.tobytes()
     grit = rng.randbytes(SIZE * SIZE)
     clamp = lambda value: max(0, min(255, round(value)))
     values = [
-        (w - 128) * coarse / 128 + (a - 128) * fine / 128 + (g - 128) / 40
+        (w - 128) * wear_strength / 128 + (a - 128) * fine / 128 + (g - 128) / 40
         for w, a, g in zip(wear, detail, grit)
     ]
     albedo = Image.frombytes('RGB', (SIZE, SIZE),
@@ -112,8 +114,8 @@ def maps(rgb, coarse, fine, gloss, seed, blocks_layout=None):
     ao = Image.frombytes('L', (SIZE, SIZE), bytes(clamp(242 + (a - 128) / 17) for a in detail))
     mga = Image.merge('RGB', (ImageOps.invert(flat), gloss_map, ao))
     if blocks_layout:
-        rows, columns, staggered = blocks_layout
-        blocks = Image.new('L', (SIZE, SIZE), 85)
+        rows, columns, staggered, joint_tone = blocks_layout
+        blocks = Image.new('L', (SIZE, SIZE), joint_tone)
         draw = ImageDraw.Draw(blocks)
         for y in range(rows):
             top, bottom = round(y * SIZE / rows), round((y + 1) * SIZE / rows)
@@ -121,7 +123,7 @@ def maps(rgb, coarse, fine, gloss, seed, blocks_layout=None):
             for x in range(columns):
                 left = round(x * SIZE / columns + shift)
                 right = round((x + 1) * SIZE / columns + shift)
-                tone = rng.randrange(112, 132)
+                tone = rng.randrange(117, 128)
                 for wrap in (0, -SIZE):
                     draw.rectangle((left + wrap + 1, top + 1, right + wrap - 1, bottom - 1), fill=tone)
         albedo = ImageChops.add(albedo, Image.merge('RGB', (blocks, blocks, blocks)), offset=-122)
@@ -195,8 +197,8 @@ def main():
                 if name == 'stone_road'
                 else (f'{prefix}_albedo', f'{prefix}_{stock_mga}', f'{prefix}_normal')
             )
-            blocks = {'stone_road': (12, 8, True), 'sidewalk_pavers': (20, 10, True),
-                      'sidewalk_concrete': (4, 4, False)}
+            blocks = {'stone_road': (12, 8, True, 93), 'sidewalk_pavers': (20, 10, True, 103),
+                      'sidewalk_concrete': (4, 4, False, 103)}
             images = maps(*settings, blocks_layout=blocks.get(name))
             for (suffix, size), stock_file, image in zip(MAP_SIZES.items(), stock_files, images):
                 filename = f'{name}_{suffix}.dds'
