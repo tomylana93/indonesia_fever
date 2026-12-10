@@ -8,14 +8,14 @@ return {
 	yearTo = 0,
 	aiLock = false,
 	country = true,
-	speed = 60.0,
+	speed = 45,
 	type = "country new small",
 	name = _("Small country road"),
 	desc = _("Two-lane road with a speed limit of %2%."),
 	categories = { "country" },
 	materials = {
 		streetPaving = {
-			name = "street/country_new_medium_paving.mtl",
+			name = "street/indonesia_fever/modern_asphalt.mtl",
 			size = { 8.0, 8.0 }
 		},
 		streetBorder = {
@@ -81,6 +81,6 @@ return {
 	},
 	borderGroundTex = "street_border.lua",
 	sidewalkFillGroundTex = "country_sidewalk.lua",
-	cost = 25.0,
+	cost = 31.25,
 }
 end

@@ -44,7 +44,7 @@ for folder in (root / 'res', base):
 asset_errors = []
 reference_count = 0
 prefixes = {'.mdl': 'models/model/', '.mtl': 'models/material/', '.msh': 'models/mesh/', '.dds': 'textures/', '.tga': 'textures/'}
-asset_sources = list(Path('res/construction/industry').rglob('*.con')) + list(Path('res/models').rglob('*')) + list(Path('res/config/cargo_types').glob('*.lua')) + list(Path('res/config/ground_texture').rglob('*.lua')) + list(Path('res/config/terrain_material').rglob('*.lua'))
+asset_sources = list(Path('res/construction/industry').rglob('*.con')) + list(Path('res/models').rglob('*')) + list(Path('res/config/street').rglob('*.lua')) + list(Path('res/config/cargo_types').glob('*.lua')) + list(Path('res/config/ground_texture').rglob('*.lua')) + list(Path('res/config/terrain_material').rglob('*.lua'))
 for path in asset_sources:
     if path.suffix not in {'.con', '.mdl', '.mtl', '.lua'}:
         continue

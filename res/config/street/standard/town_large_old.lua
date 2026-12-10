@@ -4,11 +4,11 @@ return {
 	streetWidth = 16.0,
 	sidewalkWidth = 4.0,
 	sidewalkHeight = .3,
-	yearFrom = 0,
-	yearTo = 1945,
+	yearFrom = 1850,
+	yearTo = 0,
 	aiLock = false,
 	country = false,
-	speed = 40.0,
+	speed = 30,
 	type = "old large",
 	name = _("Large street"),
 	desc = _("Four-lane street with a speed limit of %2%."),
@@ -155,6 +155,6 @@ return {
 		},
 
 	},
-	cost = 60.0,
+	cost = 45,
 }
 end

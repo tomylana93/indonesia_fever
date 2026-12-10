@@ -2,14 +2,12 @@
 """Build uniform street menu images (res/textures/ui/streets/**/*.tga) in the industry-card style.
 
 Each card shows the street in perspective as a white glyph on its menu category's colour: its real
-width (carriageway plus sidewalks or shoulders), lane count and markings, one-way arrows, and an era
-surface (cobbles or dirt before 1945, centre dashes until 1990, full markings after). The bottom band
-holds a category glyph, the years the street is available and a speed-limit sign. Everything is read
+width (carriageway plus sidewalks or shoulders), surface, lane markings and direction. The bottom band
+holds a category glyph and a speed-limit sign. Everything is read
 from res/config/street; band glyphs live in tools/icons/street/ (CC BY 3.0, see CREDITS.md there).
 Needs Pillow, resvg-py and a Lua 5.3/5.4 shared library:  python -m pip install pillow resvg-py
 """
 import argparse
-import json
 import random
 import sys
 from pathlib import Path
@@ -18,10 +16,9 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # also under python -P
 import make_cargo_icons as cargo_icons
-from industry_data import root, run_lua
+from road_data import load_roads, root
 from make_industry_icons import H, S, W, card
 
-configs = root / 'res/config/street'
 glyphs = root / 'tools/icons/street'
 out = root / 'res/textures/ui/streets'
 
@@ -40,38 +37,12 @@ BAND = 40 * S
 PX = 24  # flat-texture pixels per metre
 LENGTH = 900  # flat-texture length in pixels
 
-DUMP = r'''
-_ = function(v) return v end
-local function q(s) return '"' .. tostring(s):gsub('\\', '\\\\'):gsub('"', '\\"') .. '"' end
-local out = {}
-for _, path in ipairs(STREET_FILES) do
-	local env = setmetatable({}, { __index = _G })
-	assert(loadfile(path, 't', env))()
-	local s = env.data()
-	out[#out + 1] = '{"file":' .. q(path) .. ',"name":' .. q(s.name or '') .. ',"category":' .. q(s.categories and s.categories[1] or '') ..
-		',"lanes":' .. tostring(s.numLanes or 0) .. ',"laneConfig":' .. tostring(s.laneConfig and #s.laneConfig or 0) ..
-		',"street":' .. tostring(s.streetWidth) .. ',"sidewalk":' .. tostring(s.sidewalkWidth or 0) ..
-		',"type":' .. q(s.type or '') .. ',"from":' .. tostring(s.yearFrom or 0) .. ',"to":' .. tostring(s.yearTo or 0) .. ',"speed":' .. tostring(s.speed or 0) .. '}'
-end
-return '[' .. table.concat(out, ',') .. ']'
-'''
-
-
 def load():
-	"""One dict per street config: file, name, type, kind, era, lanes, one_way, street, sidewalk, from, to, speed."""
-	files = sorted(p.relative_to(root).as_posix() for p in configs.rglob('*.lua'))
-	source = 'STREET_FILES = {' + ','.join(map(json.dumps, files)) + '}\n' + DUMP
-	streets = json.loads(run_lua(source))
-	for s in streets:
-		path = Path(s['file'])
-		s['depot'] = path.parent.name == 'street_depot'
-		s['kind'] = 'depot' if s['depot'] else s['category']
-		# laneConfig lists the two sidewalk lanes too; numLanes counts carriageway lanes only.
-		s['one_way'] = s['laneConfig'] > 0
-		s['lanes'] = s['laneConfig'] - 2 if s['one_way'] else int(s['lanes'])
-		# Era from the street type ("old", "mid" or "new"), as the upgrade chain names it; some old roads never expire.
-		s['era'] = next((e for e in ('old', 'mid', 'new') if e in s['type'].split()), 'new')
-		s['out'] = out / path.parent.relative_to(configs.relative_to(root)) / path.stem
+	streets = load_roads()
+	for street in streets:
+		path = Path(street['file'])
+		street['kind'] = 'depot' if street['scope'] == 'street_depot' else street['category']
+		street['out'] = out / path.parent.name / path.stem
 	return streets
 
 
@@ -96,22 +67,23 @@ def flat_road(street):
 	d = ImageDraw.Draw(mask)
 	left, right = side * PX, (side + carriage) * PX
 	urban = 'country' not in street['type'].split()
-	# Sidewalks are paved slabs; country roads and highways get a fainter shoulder.
+	# Country roads and highways get a fainter shoulder.
 	for x0 in (0, right):
 		d.rectangle((x0, 0, x0 + side * PX, LENGTH), fill=170 if urban else 90)
 		if urban:
-			for y in range(0, LENGTH, 2 * PX):
-				d.rectangle((x0, y, x0 + side * PX, y + 3), fill=110)
+			spacing = PX if 'sidewalk_pavers' in street['sidewalk_paving'] else 2 * PX
+			for y in range(0, LENGTH, spacing):
+				d.rectangle((x0, y, x0 + side * PX, y + 2), fill=110)
 	d.rectangle((left, 0, right, LENGTH), fill=255)
 	if urban:
 		for x in (left, right):  # kerbs
 			d.rectangle((x - 3, 0, x + 3, LENGTH), fill=0)
 	line = 0.18 * PX
-	lanes, era = street['lanes'], street['era']
+	lanes, surface = street['lanes'], street['surface']
 	lane_w = carriage * PX / lanes
-	if era == 'old':
+	if surface in ('stone', 'dirt'):
 		rng = random.Random(street['file'])
-		if urban:  # cobbles: staggered setts
+		if surface == 'stone':  # cobbles: staggered setts
 			sett = 0.9 * PX
 			for row, y in enumerate(range(0, LENGTH, round(sett))):
 				d.line((left, y, right, y), fill=150, width=3)
@@ -124,18 +96,26 @@ def flat_road(street):
 				x, y, r = rng.uniform(left, right), rng.uniform(0, LENGTH), rng.uniform(2, 5)
 				d.ellipse((x - r, y - r, x + r, y + r), fill=150)
 	else:
-		if era == 'new':
+		if surface in ('early_asphalt', 'conventional_asphalt'):
+			rng = random.Random(street['file'])
+			for _ in range(round(carriage * (36 if surface == 'early_asphalt' else 16))):
+				x = rng.uniform(left + 3, right - 3)
+				y = rng.randrange(LENGTH)
+				d.point((round(x), y), fill=165)
+		if street['edge_marking']:
 			for x in (left + 0.4 * PX, right - 0.4 * PX):  # edge lines
 				d.rectangle((x - line / 2, 0, x + line / 2, LENGTH), fill=0)
 		for i in range(1, lanes):
 			x = left + i * lane_w
 			if not street['one_way'] and i == lanes // 2:
-				if era == 'new' and lanes > 2:  # double centre line
+				if not street['median']:
+					continue
+				if 'large_median' in street['median']:  # double centre line
 					for dx in (-line, line):
 						d.rectangle((x + dx - line / 2, 0, x + dx + line / 2, LENGTH), fill=0)
 				else:
 					dashes(d, x, line, 3 * PX, 3 * PX)
-			else:
+			elif street['stripe']:
 				dashes(d, x, line * 0.8, 2 * PX, 4 * PX, PX)
 	if street['one_way']:  # arrows pointing away from the viewer
 		aw = min(lane_w * 0.32, 1.3 * PX)
@@ -148,7 +128,7 @@ def flat_road(street):
 
 
 def solve(a, b):
-	"""Solve a·x = b (8×8) by Gaussian elimination with partial pivoting."""
+	"""Solve aÂ·x = b (8Ã—8) by Gaussian elimination with partial pivoting."""
 	n = len(b)
 	m = [row[:] + [v] for row, v in zip(a, b)]
 	for c in range(n):
@@ -166,7 +146,7 @@ def perspective(mask, quad, size):
 	w, h = mask.size
 	src = [(0, 0), (w, 0), (w, h), (0, h)]
 	a, b = [], []
-	for (x, y), (u, v) in zip(quad, src):  # output (x, y) → input (u, v)
+	for (x, y), (u, v) in zip(quad, src):  # output (x, y) â†’ input (u, v)
 		a.append([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.append(u)
 		a.append([0, 0, 0, x, y, 1, -v * x, -v * y]); b.append(v)
 	return mask.transform(size, Image.PERSPECTIVE, solve(a, b), Image.BICUBIC)
@@ -198,15 +178,6 @@ def speed_sign(speed, size):
 	return image
 
 
-def years(street):
-	if not street['from'] and not street['to']:
-		return '\u221e'  # always available
-	if not street['from']:
-		return f"\u2013 {street['to']}"
-	if not street['to']:
-		return f"{street['from']} \u2013"
-	return f"{street['from']}\u2013{street['to']}"
-
 
 def render(street):
 	top, bottom, glyph_name = KIND[street['kind']]
@@ -218,7 +189,7 @@ def render(street):
 	shadow = shadow.filter(ImageFilter.GaussianBlur(3 * S))
 	image.alpha_composite(Image.merge('RGBA', (*[Image.new('L', image.size, 0)] * 3, ImageChops.multiply(shadow, Image.new('L', image.size, 110)))))
 	image.paste(Image.new('RGBA', area, (*WHITE, 255)), (0, 0), mask)
-	# Band: category glyph, availability years, speed limit.
+	# Band: category glyph and speed limit.
 	image.alpha_composite(Image.new('RGBA', (W * S, BAND), (0, 0, 0, 80)), (0, H * S - BAND))
 	pad, mid = 8 * S, H * S - BAND / 2
 	icon = cargo_icons.glyph_mask(glyph_name, glyphs)
@@ -228,9 +199,6 @@ def render(street):
 	ratio = 24 * S / max(icon.size)
 	icon = icon.resize((round(icon.width * ratio), round(icon.height * ratio)), Image.LANCZOS)
 	image.paste(Image.new('RGBA', icon.size, (*WHITE, 255)), (pad, round(mid - icon.height / 2)), icon)
-	d = ImageDraw.Draw(image)
-	label = years(street)
-	d.text((pad + 30 * S, mid), label, fill=(*WHITE, 255), font=font((26 if label == '\u221e' else 15) * S), anchor='lm')
 	sign = speed_sign(street['speed'], 32 * S)
 	image.alpha_composite(sign, (W * S - pad - sign.width, round(mid - sign.height / 2)))
 	return image

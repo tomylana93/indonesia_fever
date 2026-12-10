@@ -5,17 +5,17 @@ return {
 	sidewalkWidth = 4.0,
 	sidewalkHeight = .02,
 	yearFrom = 1945,
-	yearTo = 1990,
+	yearTo = 0,
 	aiLock = false,
 	country = true,
-	speed = 70.0,
+	speed = 60,
 	type = "country mid large",
 	name = _("Large country road"),
 	desc = _("Four-lane road with a speed limit of %2%."),
 	categories = { "country" },
 	materials = {
 		streetPaving = {
-			name = "street/country_new_medium_paving.mtl",
+			name = "street/indonesia_fever/conventional_asphalt.mtl",
 			size = { 8.0, 8.0 }
 		},
 		streetBorder = {
@@ -89,6 +89,6 @@ return {
 	},
 	borderGroundTex = "street_border.lua",
 	sidewalkFillGroundTex = "country_sidewalk.lua",
-	cost = 75.0,
+	cost = 75,
 }
 end

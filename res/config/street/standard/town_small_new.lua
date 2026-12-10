@@ -8,7 +8,7 @@ return {
 	yearTo = 0,
 	aiLock = false,
 	country = false,
-	speed = 30.0,
+	speed = 30,
 	type = "new small",
 	name = _("Small street"),
 	desc = _("Two-lane street with a speed limit of %2%."),
@@ -16,7 +16,7 @@ return {
 	borderGroundTex = "street_border.lua",
 	materials = {
 		streetPaving = {
-			name = "street/new_medium_paving.mtl",
+			name = "street/indonesia_fever/modern_asphalt.mtl",
 			size = { 6.0, 6.0 }
 		},
 		--streetBorder = {
@@ -65,8 +65,8 @@ return {
 			name = ""
 		},
 		sidewalkPaving = {
-			name = "street/new_medium_paving.mtl",
-			size = { 6.0, 6.0 }
+			name = "street/indonesia_fever/sidewalk_pavers.mtl",
+			size = { 2.0, 2.0 }
 		},
 		sidewalkLane = {
 
@@ -141,6 +141,6 @@ return {
 		junction = "asset/cable_junction.mdl"
 	},
 	signalAssetName = "asset/ampel.mdl",
-	cost = 20.0,
+	cost = 25,
 }
 end

@@ -8,7 +8,7 @@ return {
 	yearTo = 0,
 	aiLock = false,
 	country = false,
-	speed = 50.0,
+	speed = 50,
 	type = "new xlarge",
 	name = _("Extra-large street"),
 	desc = _("Six-lane street with a speed limit of %2%."),
@@ -16,7 +16,7 @@ return {
 	borderGroundTex = "street_border.lua",
 	materials = {
 		streetPaving = {
-			name = "street/country_new_medium_paving.mtl",
+			name = "street/indonesia_fever/modern_asphalt.mtl",
 			size = { 8.0, 8.0 }
 		},
 		streetBorder = {
@@ -71,8 +71,8 @@ return {
 			size = { 3.0, 2.5 }
 		},
 		sidewalkPaving = {
-			name = "street/new_medium_sidewalk.mtl",
-			size = { 4.0, 4.0 }
+			name = "street/indonesia_fever/sidewalk_pavers.mtl",
+			size = { 2.0, 2.0 }
 		},
 		sidewalkLane = {
 
@@ -164,6 +164,6 @@ return {
 		},
 	},
 	signalAssetName = "asset/ampel.mdl",
-	cost = 80.0,
+	cost = 100,
 }
 end

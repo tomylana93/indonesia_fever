@@ -10,11 +10,11 @@ return {
 	streetWidth = 12.0,
 	sidewalkWidth = 4.0,
 	sidewalkHeight = .0,
-	yearFrom = 0,
+	yearFrom = 1850,
 	yearTo = 0,
 	aiLock = false,
 	country = true,
-	speed = 60.0,
+	speed = 35,
 	type = "one way country old large",
 	name = _("Large one-way country road"),
 	desc = _("Three-lane one-way country road with a speed limit of %2%."),
@@ -87,7 +87,7 @@ return {
 		sidewalkWall = {
 		}
 	},
-	cost = 56.0,
+	cost = 30,
 	borderGroundTex = "street_border.lua",
 	sidewalkFillGroundTex = "country_sidewalk.lua",
 }

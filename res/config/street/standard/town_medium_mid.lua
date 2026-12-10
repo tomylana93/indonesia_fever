@@ -5,10 +5,10 @@ return {
 	sidewalkWidth = 4.0,
 	sidewalkHeight = .3,
 	yearFrom = 1945,
-	yearTo = 1990,
+	yearTo = 0,
 	aiLock = false,
 	country = false,
-	speed = 50.0,
+	speed = 35,
 	type = "mid medium",
 	name = _("Medium street"),
 	desc = _("Two-lane street with a speed limit of %2%."),
@@ -16,7 +16,7 @@ return {
 	borderGroundTex = "street_border.lua",
 	materials = {
 		streetPaving = {
-			name = "street/country_new_medium_paving.mtl",
+			name = "street/indonesia_fever/conventional_asphalt.mtl",
 			size = { 8.0, 8.0 }
 		},
 		streetBorder = {
@@ -70,8 +70,8 @@ return {
 			size = { 6.0, .5 }
 		},
 		sidewalkPaving = {
-			name = "street/new_medium_sidewalk.mtl",
-			size = { 4.0, 4.0 }
+			name = "street/indonesia_fever/sidewalk_concrete.mtl",
+			size = { 3.0, 3.0 }
 		},
 		sidewalkLane = {
 
@@ -163,6 +163,6 @@ return {
 		},
 	},
 	signalAssetName = "asset/ampel.mdl",
-	cost = 40.0,
+	cost = 40,
 }
 end

@@ -4,11 +4,11 @@ return {
 	streetWidth = 6.0,
 	sidewalkWidth = 3.0,
 	sidewalkHeight = .0,
-	yearFrom = 0,
+	yearFrom = 1850,
 	yearTo = 0,
 	aiLock = false,
 	country = true,
-	speed = 40.0,
+	speed = 20,
 	type = "country old small",
 	name = _("Small country road"),
 	desc = _("Two-lane road with a speed limit of %2%."),
@@ -79,6 +79,6 @@ return {
 	},
 	borderGroundTex = "street_border.lua",
 	sidewalkFillGroundTex = "country_sidewalk.lua",
-	cost = 25.0,
+	cost = 12.5,
 }
 end

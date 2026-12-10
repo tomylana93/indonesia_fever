@@ -4,11 +4,11 @@ return {
 	streetWidth = 16.0,
 	sidewalkWidth = 4.0,
 	sidewalkHeight = .00,
-	yearFrom = 0,
+	yearFrom = 1850,
 	yearTo = 0,
 	aiLock = false,
 	country = true,
-	speed = 60.0,
+	speed = 35,
 	type = "country old large",
 	name = _("Large country road"),
 	desc = _("Four-lane road with a speed limit of %2%."),
@@ -80,6 +80,6 @@ return {
 		sidewalkWall = {
 		}
 	},
-	cost = 75.0,
+	cost = 37.5,
 }
 end

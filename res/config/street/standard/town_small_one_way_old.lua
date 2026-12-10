@@ -8,11 +8,11 @@ return {
 	streetWidth = 3.0,
 	sidewalkWidth = 3.0,
 	sidewalkHeight = .3,
-	yearFrom = 0,
-	yearTo = 1945,
+	yearFrom = 1850,
+	yearTo = 0,
 	aiLock = false,
 	country = false,
-	speed = 30.0,
+	speed = 20,
 	type = "one way old small",
 	name = _("Small one-way street"),
 	desc = _("One-lane one-way street with a speed limit of %2%."),
@@ -134,6 +134,6 @@ return {
 			avoidFaceEdges = true,
 		},
 	},
-	cost = 20.0,
+	cost = 12,
 }
 end

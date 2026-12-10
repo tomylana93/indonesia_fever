@@ -14,14 +14,14 @@ return {
 	yearTo = 0,
 	aiLock = true,
 	country = true,
-	speed = 100.0,
+	speed = 100,
 	type = "one way country new large",
 	name = _("Large highway"),
 	desc = _("Three-lane one-way road with a speed limit of %2%."),
 	categories = { "highway" },
 	materials = {
 		streetPaving = {
-			name = "street/country_new_medium_paving.mtl",
+			name = "street/indonesia_fever/modern_asphalt.mtl",
 			size = { 8.0, 8.0 }
 		},
 		streetBorder = {
@@ -93,7 +93,7 @@ return {
 	assets = {
 
 	},
-	cost = 75.0,
+	cost = 135,
 	borderGroundTex = "street_border.lua",
 	sidewalkFillGroundTex = "country_sidewalk.lua",
 }

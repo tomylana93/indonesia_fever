@@ -1,6 +1,10 @@
 function data()
 	return {
 		en = {
+			["Neighborhood street"] = "Neighborhood street",
+			["Plantation road"] = "Plantation road",
+			["Extra-large highway"] = "Extra-large highway",
+			["Four-lane one-way highway with a speed limit of %2%."] = "Four-lane one-way highway with a speed limit of %2%.",
 			["mod_name"] = "Indonesia Fever",
 			["mod_desc"] = "A mod focused on Indonesian-themed content for Transport Fever 2.\n\nFeatures:\n- Indonesian Name Generator (Towns, Streets, Persons)\n- Historical Vehicle Availability Filter\n- Configurable Infrastructure Years for tram catenary, rail electrification, and bus lanes\n- Three era-specific road depots based on the base-game depot model\n- Optional wildlife spawning toggle\n- Earn Achievements with mods\n- Industry Button enabled\n- Included industry system with Indonesian cargo and industry chains (1850-present), based on Yeol's Senseless Industries\n\nCredits:\n- Signal model (ATP_Standart signal Daop 2 Indonesia): DFN\n- Industry system: Yeol the Clumsy\n- Industry cargo models and textures: Klorid, jay_\n- Cargo icons: game-icons.net (Lorc, Delapouite, Faithtoken, Rihlsul, Skoll), CC BY 3.0",
 			["param_val_default"] = "Default",
@@ -258,6 +262,10 @@ function data()
 			["Three-lane one-way country road with a speed limit of %2%."] = "Three-lane one-way country road with a speed limit of %2%.",
 		},
 		id = {
+			["Neighborhood street"] = "Jalan lingkungan",
+			["Plantation road"] = "Jalan perkebunan",
+			["Extra-large highway"] = "Jalan tol ekstra besar",
+			["Four-lane one-way highway with a speed limit of %2%."] = "Jalan tol satu arah empat lajur dengan batas kecepatan %2%.",
 			["mod_name"] = "Indonesia Fever",
 			["mod_desc"] = "Mod konten bertema Indonesia untuk Transport Fever 2.\n\nFitur:\n- Generator Nama Indonesia (Kota, Jalan, Orang)\n- Filter Ketersediaan Kendaraan Historis\n- Tahun Infrastruktur yang Dapat Diatur untuk katenari trem, elektrifikasi rel, dan jalur bus\n- Tiga depo jalan khusus era berdasarkan model depo bawaan\n- Tombol aktif/nonaktif kemunculan hewan liar\n- Raih Pencapaian dengan mod\n- Tombol Industri aktif\n- Sistem industri bawaan dengan rantai kargo dan industri Indonesia (1850-present), berdasarkan Senseless Industries karya Yeol\n\nKredit:\n- Model sinyal (ATP_Standart signal Daop 2 Indonesia): DFN\n- Sistem industri: Yeol the Clumsy\n- Model dan tekstur kargo industri: Klorid, jay_\n- Ikon kargo: game-icons.net (Lorc, Delapouite, Faithtoken, Rihlsul, Skoll), CC BY 3.0",
 			["param_val_default"] = "Bawaan",
