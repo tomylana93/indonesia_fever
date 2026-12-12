@@ -84,8 +84,8 @@ local function finishCargoStation(result, params)
 		end
 	end
 
-	if accessRoads[params.indonesiaFeverAccessRoad] then
-		-- Kerbless access roads: drop the raised walkway too.
+	if params.indonesiaFeverAccessRoad == 0 then
+		-- Kerbless country roads: drop the raised walkway too. Town roads keep it at sidewalk height.
 		flattenWalkways(result)
 	end
 	adjustAccessRoads(result, params)

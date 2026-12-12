@@ -1,11 +1,11 @@
 -- Truck station access: stock street_station/entrance cross-section so lanes meet the station
--- models, with the kerbless town_small_new surface.
+-- models, with the town_small_new surface and a raised 0.3 m sidewalk like the stock walkway.
 function data()
 return {
 	numLanes = 2,
 	streetWidth = 10.0,
 	sidewalkWidth = 4.0,
-	sidewalkHeight = .0,
+	sidewalkHeight = .3,
 	yearFrom = 1990,
 	yearTo = 0,
 	aiLock = true,

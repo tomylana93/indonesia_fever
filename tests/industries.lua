@@ -225,7 +225,8 @@ check('truck station hook keeps stock platforms, swaps access roads and adds a g
 					assert(data[key] == reference[key], street .. ' ' .. key)
 				end
 				assert(#(data.laneConfig or {}) == #(reference.laneConfig or {}), street .. ' lanes')
-				assert(data.sidewalkHeight == 0, street .. ' has a kerb')
+				-- Country roads are kerbless; town roads keep the 0.3 m sidewalk of the stock walkway.
+				assert(data.sidewalkHeight == (kind == 'town' and 0.3 or 0), street .. ' sidewalk height')
 				assert(data.aiLock and data.yearFrom <= era[1] and (data.yearTo == 0 or data.yearTo >= era[1]), street)
 			end
 			assert(found.one and found.two, era[3] .. ' ' .. kind .. ' misses a flow')
@@ -330,7 +331,7 @@ check('truck station hook keeps stock platforms, swaps access roads and adds a g
 	-- Stations without the option (built before it existed) and passenger stations keep the stock result.
 	for _, street in ipairs(streets(build(con, 4, 1, 1, 1, 1950, {}))) do assert(street:find('/entrance_', 1, true)) end
 	local passenger = build(con, 0, 1, 1, 1, 1900, { indonesiaFeverAccessRoad = 0 })
-	for _, result in ipairs({ passenger, build(con, 4, 1, 1, 1, 1950, {}) }) do
+	for _, result in ipairs({ passenger, build(con, 4, 1, 1, 1, 1950, {}), build(con, 3, 0, 2, 1, 1900, { indonesiaFeverAccessRoad = 1 }) }) do
 		for _, model in ipairs(result.models) do assert(not model.id:find('indonesia_fever_walkway', 1, true), model.id) end
 	end
 	for _, street in ipairs(streets(passenger)) do assert(street:find('/entrance_', 1, true)) end

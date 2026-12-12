@@ -1,5 +1,5 @@
 -- Truck station access: stock street_station/entrance_one_way cross-section so lanes meet the station
--- models, with the kerbless town_small_mid surface.
+-- models, with the town_small_mid surface and a raised 0.3 m sidewalk like the stock walkway.
 function data()
 return {
 	laneConfig = {
@@ -9,7 +9,7 @@ return {
 	},
 	streetWidth = 3.0,
 	sidewalkWidth = 3.0,
-	sidewalkHeight = .0,
+	sidewalkHeight = .3,
 	yearFrom = 1945,
 	yearTo = 1990,
 	aiLock = true,
