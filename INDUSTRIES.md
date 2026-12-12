@@ -167,6 +167,8 @@ Kelompok oil_well memakai derrick baja dan pasangan pompa pada pad produksi. Pla
 
 Kelompok saw_mill mencakup penggergajian dengan gudang kayu rendah serta pabrik kertas dengan silo proses dan hall pengolahan. Keduanya memakai dua tingkat. Playtest memeriksa gudang dan tumpukan kayu pada kedua tingkat.
 
+Kelompok tools_factory memakai kantor rendah, bengkel kecil dan silo layanan di antara gudang modular. Fasilitas berkembang pada empat tingkat. Playtest memeriksa bengkel, pipa dan sambungan bagian gudang.
+
 ## Kompatibilitas dan perlindungan save
 
 - Mendukung format kendaraan lama `compartments` dan format modern `compartmentsList`, termasuk `cargoBay`, `toHide` dan kapasitas asli. Muatan campuran tetap dipertahankan. Modifikasi bersifat idempoten.

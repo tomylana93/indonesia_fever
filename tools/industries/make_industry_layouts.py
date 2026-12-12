@@ -535,6 +535,15 @@ LAYOUTS['paper_mill'] = {'base': 'industry/saw_mill.con', 'swap': {
  }, 'drop': (SAW_ERA + 'sm_main_building_extension.mdl', SAW_ERA + 'sm_main_building_garage.mdl', 'asset/roof/ventbase_high.mdl', 'asset/roof/ventilation_cube2.mdl', 'asset/roof/ventilation_sphere1.mdl')}
 
 
+# Tool workshops keep the modular store rows with a low office and drying-house workshops.
+TOOLS_ERA = 'industry/tools_factory/era_a/'
+LAYOUTS['tools_factory'] = {'base': 'industry/tools_factory.con', 'swap': {
+ TOOLS_ERA + 'main_building_1.mdl': [('industry/farm/barn_small.mdl', 0)],
+ TOOLS_ERA + 'main_building_2.mdl': [(DRY, 0)],
+ TOOLS_ERA + 'warehouse_chimney_connector.mdl': [('asset/ground/silo_vertical_14m_01.mdl', 0)],
+ }, 'drop': ('asset/roof/era_b_lamp_b_02.mdl', 'asset/roof/rooflight3.mdl')}
+
+
 # --- Lua table literals (strings, numbers and nested tables only, as the game's layout export writes them) ---
 
 TOKEN = re.compile(r'\s*(?:(--[^\n]*)|("(?:[^"\\]|\\.)*")|([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)|([A-Za-z_]\w*)|(\S))', re.S)
