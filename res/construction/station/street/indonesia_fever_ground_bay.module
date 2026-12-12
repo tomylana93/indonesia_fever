@@ -39,11 +39,16 @@ return {
 		local right = coordI >= 0
 		local rotation = right and 0 or math.pi
 
-		-- Same end rule as the stock platform: close the bay where the next slot is empty.
-		if params.modules[result.MangleId({ coordI, right and coordJ + 1 or coordJ - 1, 1 })] == nil then
+		-- Close the bay where the next slot is not another ground bay: empty, or a raised stock platform,
+		-- whose own end cap the truck station hook adds on that side.
+		local function open(coordJ2)
+			local module = params.modules[result.MangleId({ coordI, coordJ2, 1 })]
+			return module == nil or not (module.metadata and module.metadata.indonesiaFeverGroundBay)
+		end
+		if open(right and coordJ + 1 or coordJ - 1) then
 			addModelFn(folder .. "cargo_end_top.mdl", transf.rotZTransl(rotation, vec3.new(.0, .0, .0)))
 		end
-		if params.modules[result.MangleId({ coordI, right and coordJ - 1 or coordJ + 1, 1 })] == nil then
+		if open(right and coordJ - 1 or coordJ + 1) then
 			addModelFn(folder .. "cargo_end_btm.mdl", transf.rotZTransl(rotation, vec3.new(.0, .0, .0)))
 		end
 
@@ -55,13 +60,16 @@ return {
 		}
 	end,
 
+	-- Same footprint as the stock platform preview (ends and middle), sunk so its top sits at ground level.
 	getModelsFn = function()
-		return {
-			{
-				id = "station/road/streetstation/era_a/cargo_pltfrm_r_rep.mdl",
+		local result = {}
+		for _, part in ipairs({ "top", "rep", "btm" }) do
+			result[#result + 1] = {
+				id = "station/road/streetstation/era_a/cargo_pltfrm_r_" .. part .. ".mdl",
 				transf = transf.transl(vec3.new(.0, .0, -0.3)),
-			},
-		}
+			}
+		end
+		return result
 	end
 }
 

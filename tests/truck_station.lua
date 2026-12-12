@@ -42,7 +42,9 @@ check('truck station hook keeps stock platforms, swaps access roads and adds a g
 		end
 		local modules, ids = {}, {}
 		for slotId, file in pairs(layout) do
-			if platform and (file == 'station/street/cargo_platform.module' or file == groundBay) then file = platform end
+			if platform and (file == 'station/street/cargo_platform.module' or file == groundBay) then
+				file = type(platform) == 'function' and platform(slotId) or platform
+			end
 			modules[slotId] = loadStock(file)
 			ids[#ids + 1] = slotId
 		end
@@ -236,6 +238,54 @@ check('truck station hook keeps stock platforms, swaps access roads and adds a g
 				end
 			end
 		end
+	end
+
+	-- Mixed columns: ground bays alternate with raised stock platforms. Every raised platform end that does
+	-- not meet another raised platform gets a stock end cap, ground bays close next to raised platforms,
+	-- and every ground-bay cargo lane end meets a neighbour or a cap.
+	local stockPlatform = 'station/street/cargo_platform.module'
+	local function mixed_demangle(slotId)
+		local variant = slotId % 100
+		local rest = (slotId - variant) / 100
+		local coordI = rest % 2000 - 100
+		return coordI, (rest - rest % 2000) / 2000 - 100
+	end
+	for _, era in ipairs({ { 1900, 3 }, { 2000, 5 } }) do
+		local kinds = {}
+		local mixed = build(con, era[2], 1, 1, 3, era[1], { indonesiaFeverAccessRoad = 0 }, function(slotId)
+			local _, coordJ = mixed_demangle(slotId)
+			kinds[slotId] = coordJ % 2 == 0 and groundBay or stockPlatform
+			return kinds[slotId]
+		end)
+		local caps, nodes, ends = {}, {}, {}
+		for index, model in ipairs(mixed.models) do
+			local slotId = tonumber((model.tag or ''):match('^__module_(%d+)$'))
+			if slotId and model.id:find('cargo_pltfrm_r_t', 1, true) or slotId and model.id:find('cargo_pltfrm_r_b', 1, true) then
+				caps[slotId] = (caps[slotId] or 0) + 1
+			end
+			if model.id:find('indonesia_fever_ground_bay/', 1, true) then
+				local data = readData('res/models/model/' .. model.id)
+				for _, lanes in ipairs(data.metadata.transportNetworkProvider.laneLists) do
+					if lanes.transportModes[1] == 'CARGO' then
+						for _, node in ipairs(lanes.nodes) do
+							local x, y = point(model, node)
+							local key = string.format('%.2f/%.2f', x, y)
+							nodes[key] = (nodes[key] or 0) + 1
+							if model.id:find('cargo_path_rep', 1, true) then ends[#ends + 1] = key end
+						end
+					end
+				end
+			end
+		end
+		for slotId, file in pairs(kinds) do
+			local coordI, coordJ = mixed.DemangleId(slotId)
+			local open = 0
+			for _, step in ipairs({ -1, 1 }) do
+				if kinds[mixed.MangleId({ coordI, coordJ + step, 1 })] ~= stockPlatform then open = open + 1 end
+			end
+			if file == stockPlatform then assert((caps[slotId] or 0) == open, era[1] .. ' open platform end at ' .. coordI .. ',' .. coordJ) end
+		end
+		for _, key in ipairs(ends) do assert(nodes[key] >= 2, era[1] .. ' loose ground-bay lane at ' .. key) end
 	end
 
 	-- The largest template: 6 columns a side, 100 m, ground bays and stock platforms.

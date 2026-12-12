@@ -1,3 +1,5 @@
+local transf = require "transf"
+
 local truckStation = {}
 
 -- Same cross-sections as street_station/entrance_*.lua, so lanes meet the station models.
@@ -113,8 +115,46 @@ local function adjustLamps(result, params)
 end
 
 -- Platform decorations stay stock: the outer slots are left free for cargo buildings.
+local function isGroundBay(module)
+	return module ~= nil and module.metadata ~= nil and module.metadata.indonesiaFeverGroundBay == true
+end
+
+-- The stock platform closes its ends only next to an empty slot. Next to a ground bay its raised end
+-- would stay open, so add the stock end cap (wall and cargo ramp down to the ground) there.
+local function closePlatformEnds(result, params)
+	if not (params.modules and result.MangleId and result.DemangleId) then return end
+	local slots = {}
+	for _, slot in ipairs(result.slots or {}) do slots[slot.id] = slot end
+	local ids = {}
+	for slotId in pairs(params.modules) do ids[#ids + 1] = slotId end
+	table.sort(ids)
+	for _, slotId in ipairs(ids) do
+		local module = params.modules[slotId]
+		local coordI, coordJ, variant = result.DemangleId(slotId)
+		if variant == 1 and coordI ~= 55 and module.metadata and module.metadata.cargo and not module.metadata.building
+				and not isGroundBay(module) and slots[slotId] then
+			local right = coordI >= 0
+			local ends = {
+				top = result.MangleId({ coordI, right and coordJ + 1 or coordJ - 1, 1 }),
+				btm = result.MangleId({ coordI, right and coordJ - 1 or coordJ + 1, 1 }),
+			}
+			for _, side in ipairs({ "top", "btm" }) do
+				if isGroundBay(params.modules[ends[side]]) then
+					-- Same placement as the stock module: slot transform, turned for the left side.
+					table.insert(result.models, {
+						id = "station/road/streetstation/" .. result.erastr .. "cargo_pltfrm_r_" .. side .. ".mdl",
+						transf = transf.mul(slots[slotId].transf, transf.rotZ(right and 0 or math.pi)),
+						tag = "__module_" .. tostring(slotId),
+					})
+				end
+			end
+		end
+	end
+end
+
 local function finishCargoStation(result, params)
 	adjustLamps(result, params)
+	closePlatformEnds(result, params)
 	local cargo
 	for _, station in ipairs(result.stations or {}) do
 		if station.tag == 0 then
