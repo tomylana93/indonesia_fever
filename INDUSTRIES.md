@@ -171,6 +171,8 @@ Kelompok tools_factory memakai kantor rendah, bengkel kecil dan silo layanan di 
 
 Fishery memakai gudang penerimaan, hall pengemasan dan deretan tangki bulat sebagai pendekatan fasilitas budidaya serta penanganan ikan. Empat tingkat mengikuti ekspansi fasilitas. Playtest memeriksa posisi tangki dan arah dok pengemasan.
 
+Customs memakai baseline milik mod di tools/industries/layout_sources/customs.lua agar generator dapat membangun ulang layout secara konsisten. Shelter pemeriksaan memakai atap gudang kayu dan perlengkapan pembangunan dibuang. Playtest memeriksa shelter, pintu masuk dan gudang pemeriksaan.
+
 ## Kompatibilitas dan perlindungan save
 
 - Mendukung format kendaraan lama `compartments` dan format modern `compartmentsList`, termasuk `cargoBay`, `toHide` dan kapasitas asli. Muatan campuran tetap dipertahankan. Modifikasi bersifat idempoten.

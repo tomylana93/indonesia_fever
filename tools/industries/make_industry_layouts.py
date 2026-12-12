@@ -553,6 +553,14 @@ LAYOUTS['fishery'] = {'base': FOOD_BASE,
 }
 
 
+# Customs has a mod-owned warehouse layout. Keep its baseline as a literal source for repeatable generation.
+LAYOUTS['customs'] = {'source': 'tools/industries/layout_sources/customs.lua',
+ 'swap': {'asset/industry/ind_shelter_01.mdl': [('asset/industry/wooden_shed_01.mdl', 0)],
+          'asset/industry/ind_shelter_02.mdl': [('asset/industry/wooden_shed_01.mdl', 0)]},
+ 'drop': ('asset/construction/scaffolding/era_a_ladder.mdl', 'asset/construction/scaffolding/era_a_normal.mdl', 'asset/industry/wood_plates_01.mdl', 'asset/industry/wood_plates_02.mdl'),
+}
+
+
 # --- Lua table literals (strings, numbers and nested tables only, as the game's layout export writes them) ---
 
 TOKEN = re.compile(r'\s*(?:(--[^\n]*)|("(?:[^"\\]|\\.)*")|([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)|([A-Za-z_]\w*)|(\S))', re.S)
@@ -785,8 +793,12 @@ def main():
 	MODELS = ZipFile(args.game_res / 'models/model.zip')
 	with ZipFile(archive) as constructions:
 		for name, recipe in LAYOUTS.items():
-			stock = GENERATED.search(constructions.read(recipe['base']).decode().replace('\r\n', '\n')).group(1)
-			stock = stock[stock.index('{'):]
+			if 'source' in recipe:
+				stock = (root / recipe['source']).read_text(encoding='utf8')
+				stock = stock[stock.index('{'):]
+			else:
+				stock = GENERATED.search(constructions.read(recipe['base']).decode().replace('\r\n', '\n')).group(1)
+				stock = stock[stock.index('{'):]
 			data = build(name, recipe, stock)
 			path = root / f'res/construction/industry/{name}.con'
 			source = path.read_text(encoding='utf8')
