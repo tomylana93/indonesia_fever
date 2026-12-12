@@ -91,7 +91,7 @@ function truckStation.adjust(data)
 			table.insert(template.data.params, {
 				key = "indonesiaFeverAccessRoad",
 				name = _("Access road"),
-				values = { _("Country road"), _("Town road"), _("Standard station access") },
+				values = { _("Country road"), _("Town road") },
 				defaultIndex = 0,
 			})
 		end

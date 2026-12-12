@@ -188,6 +188,7 @@ check('truck station hook keeps stock platforms, swaps access roads and adds a g
 		if cargo then
 			assert(options.platL.defaultIndex == (template.availability.yearFrom == 1850 and 0 or 1))
 			local option = options.indonesiaFeverAccessRoad
+			assert(#option.values == 2, 'access road offers country and town only')
 			for _, locale in ipairs({ 'en', 'id' }) do
 				assert(labels[locale][option.name], option.name)
 				for _, value in ipairs(option.values) do assert(labels[locale][value], value) end
@@ -292,8 +293,8 @@ check('truck station hook keeps stock platforms, swaps access roads and adds a g
 		end
 	end
 
-	-- Standard access and passenger stations keep the stock result.
-	for _, street in ipairs(streets(build(con, 4, 1, 1, 1, 1950, { indonesiaFeverAccessRoad = 2 }))) do assert(street:find('/entrance_', 1, true)) end
+	-- Stations without the option (built before it existed) and passenger stations keep the stock result.
+	for _, street in ipairs(streets(build(con, 4, 1, 1, 1, 1950, {}))) do assert(street:find('/entrance_', 1, true)) end
 	local passenger = build(con, 0, 1, 1, 1, 1900, { indonesiaFeverAccessRoad = 0 })
 	for _, street in ipairs(streets(passenger)) do assert(street:find('/entrance_', 1, true)) end
 	for _, key in ipairs(fills(passenger)) do assert(key == 'industry_floor_high_priority.gtex.lua') end
