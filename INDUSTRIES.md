@@ -163,6 +163,8 @@ Kelompok machines_factory memakai kantor layanan kecil, gudang terbuka dan hall 
 
 Kelompok oil_refinery memakai dua baris blok proses untuk pengolahan minyak dan hall polimer rendah untuk nilon. Keduanya tumbuh pada dua tingkat. Playtest memeriksa sambungan pipa dan pulau proses setelah penggantian unit.
 
+Kelompok oil_well memakai derrick baja dan pasangan pompa pada pad produksi. Playtest memeriksa arah gerak pompa dan posisi derrick terhadap pipa serta elevasi terrain.
+
 ## Kompatibilitas dan perlindungan save
 
 - Mendukung format kendaraan lama `compartments` dan format modern `compartmentsList`, termasuk `cargoBay`, `toHide` dan kapasitas asli. Muatan campuran tetap dipertahankan. Modifikasi bersifat idempoten.

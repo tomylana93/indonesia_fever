@@ -513,6 +513,14 @@ LAYOUTS['nylon_factory'] = {'base': 'industry/oil_refinery.con', 'swap': {
  }, 'drop': (OIL_ERA + 'oil_refinery_unit_merge_lvl1.mdl', OIL_ERA + 'oil_refinery_unit_merge_lvl2.mdl')}
 
 
+# Compact pump pads and steel derricks distinguish the oil field's surface silhouette.
+WELL_ERA = 'industry/oil_well/era_a/'
+LAYOUTS['oil_well'] = {'base': 'industry/oil_well.con', 'swap': {
+ WELL_ERA + 'wood_tower.mdl': [(WELL_ERA + 'steel_tower.mdl', 0)],
+ WELL_ERA + 'steel_tower.mdl': [(WELL_ERA + 'pump.mdl', 0, 0, -3), (WELL_ERA + 'pump.mdl', 0, 0, 3)],
+ }, 'drop': ('asset/roof/ventbase_high.mdl',)}
+
+
 # --- Lua table literals (strings, numbers and nested tables only, as the game's layout export writes them) ---
 
 TOKEN = re.compile(r'\s*(?:(--[^\n]*)|("(?:[^"\\]|\\.)*")|([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)|([A-Za-z_]\w*)|(\S))', re.S)
