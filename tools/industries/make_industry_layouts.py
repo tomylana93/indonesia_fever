@@ -326,6 +326,53 @@ for ore_name, (main_parts, storage_parts, tower_parts) in ORE_PROFILES.items():
 	LAYOUTS[ore_name] = {'base': ORE_BASE, 'swap': ore_swap, 'drop': ore_drop}
 
 
+# Smelters grow from one production line to two. The big hall is 46 x 22 m, the furnace pad
+# 19 x 49 m and the service hall 24 x 36 m. Assemblies align with each pad's local axes.
+SMELTER_BASE = 'industry/steel_mill.con'
+SMELTER_ERA = 'industry/steel_mill/era_a/'
+SMELTER_HALL = SMELTER_ERA + 'steel_mill_big_building.mdl'
+SMELTER_FURNACE = SMELTER_ERA + 'steel_mill_furnace.mdl'
+SMELTER_SERVICE = SMELTER_ERA + 'steel_mill_small_building.mdl'
+SMELTER_STACK2 = SMELTER_ERA + 'steel_mill_chimney_2_full.mdl'
+SMELTER_STACK3 = SMELTER_ERA + 'steel_mill_chimney_3_full.mdl'
+SMELTER_TRACKS = tuple('industry/assets/era_a/' + part + '.mdl' for part in (
+	'mining_track_cart', 'mining_track_curve_90_l_anim', 'mining_track_straight', 'mining_track_straight_anim'))
+SMELTER_PROFILES = {
+	'steel_mill': {
+		SMELTER_HALL: [(MILL_STORE, 90, -6, 0), (DRY, 90, 16, 0)],
+		SMELTER_SERVICE: [(FOOD_HALL, 0), ('asset/industry/ind_chimney_1_full.mdl', 0, 0, 14)],
+	},
+	'aluminium_smelter': {
+		SMELTER_HALL: [(FOOD_HALL, 0, -11.5, 0), (FOOD_HALL, 0, 11.5, 0)],
+		SMELTER_FURNACE: [(FOOD_STORE, 0, 0, -8), (TANK, 0, 0, 14)],
+		SMELTER_SERVICE: [(MILL_STORE, 0)],
+		SMELTER_STACK2: [('asset/ground/silo_vertical_stilted_9m_02.mdl', 0)],
+		SMELTER_STACK3: [('asset/industry/silo_spherical_01.mdl', 0)],
+	},
+	'copper_mill': {
+		SMELTER_HALL: [(MILL_STORE, 90, -6, 0), (DRY, 90, 16, 0)],
+		SMELTER_FURNACE: [(FOOD_STORE, 0, 0, -7), ('asset/industry/ind_chimney_1_full.mdl', 0, 0, 17)],
+		SMELTER_SERVICE: [(MILL_STORE, 0)],
+		SMELTER_STACK3: [('asset/ground/silo_vertical_stilted_9m_02.mdl', 0)],
+	},
+	'nickel_smelter': {
+		SMELTER_HALL: [(FOOD_HALL, 0, -11.5, 0), (FOOD_HALL, 0, 11.5, 0)],
+		SMELTER_FURNACE: [('industry/coal_mine/era_a/transfer_building_small.mdl', 0, 0, -10), (SILO, 0, 0, 10), (SILO, 0, 0, 18)],
+		SMELTER_SERVICE: [(STORE, 0, 0, -7), ('asset/ground/silo_vertical_stilted_9m_02.mdl', 0, 0, 12)],
+		SMELTER_STACK3: [('asset/industry/ind_chimney_1_full.mdl', 0)],
+	},
+	'tin_smelter': {
+		SMELTER_HALL: [(SHED, 0, -12, 0), (DRY, 0, 9, 0)],
+		SMELTER_FURNACE: [(DRY, 0, 0, -15), (DRY, 0, 0, -4), ('asset/industry/ind_chimney_1_full.mdl', 0, 0, 13)],
+		SMELTER_SERVICE: [(STORE, 0, 0, -7), ('industry/forest/era_a/forest_storage_01.mdl', 0, 0, 10)],
+		SMELTER_STACK2: [('asset/ground/silo_vertical_stilted_9m_02.mdl', 0)],
+		SMELTER_STACK3: [('asset/industry/silo_spherical_01.mdl', 0)],
+	},
+}
+for smelter_name, smelter_swap in SMELTER_PROFILES.items():
+	LAYOUTS[smelter_name] = {'base': SMELTER_BASE, 'swap': smelter_swap, 'drop': SMELTER_TRACKS}
+
+
 # --- Lua table literals (strings, numbers and nested tables only, as the game's layout export writes them) ---
 
 TOKEN = re.compile(r'\s*(?:(--[^\n]*)|("(?:[^"\\]|\\.)*")|([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)|([A-Za-z_]\w*)|(\S))', re.S)

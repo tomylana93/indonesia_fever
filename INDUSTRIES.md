@@ -135,6 +135,18 @@ Kelompok iron_ore_mine (Desember 2026) mencakup enam industri dengan satu tingka
 
 Landfill menghapus ramp konveyor dan peti kayu. Bentuk terrain lubang tambang masih berasal dari layout stock. Playtest perlu memeriksa pertemuan gudang dengan jalur konveyor, ketinggian fasilitas terhadap terrain, akses kendaraan, dan tampilan landfill di dalam lubang.
 
+Kelompok steel_mill (Desember 2026) mencakup lima smelter dengan dua tingkat. Fasilitas tumbuh dari satu lini produksi ke dua lini mengikuti titik bangunan stock. Susunan hall, tungku dan bangunan servis dibuat dari model game dengan pusat tapak yang disejajarkan. Rel lori dekoratif di sekitar hall dihapus agar susunan fasilitas mengikuti tema baru.
+
+| Industri | Fasilitas |
+| --- | --- |
+| Baja | hall gudang bata dan rumah pengering, bangunan servis dengan cerobong |
+| Aluminium | dua blok pengolahan berdampingan, tangki, silo dan gudang |
+| Tembaga | hall gudang bata, ruang pengolahan dengan cerobong dan silo bertiang |
+| Nikel | blok pengolahan, bangunan transfer, kelompok silo dan cerobong |
+| Timah | gudang kecil, rumah pengering, cerobong tungku dan tangki bulat |
+
+Tanah, marka dan stok visual mengikuti layout steel_mill. Model bangunan menjadi pendekatan visual tiap smelter. Playtest perlu memeriksa jarak bangunan terhadap stok kargo, arah pintu, efek asap model pengganti, akses truk dan penambahan lini produksi pada tingkat 2.
+
 ## Kompatibilitas dan perlindungan save
 
 - Mendukung format kendaraan lama `compartments` dan format modern `compartmentsList`, termasuk `cargoBay`, `toHide` dan kapasitas asli. Muatan campuran tetap dipertahankan. Modifikasi bersifat idempoten.
