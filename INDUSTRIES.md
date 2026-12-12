@@ -52,7 +52,8 @@ Takaran di bawah adalah **unit gameplay**, bukan neraca massa pabrik dalam ton. 
 | Perkebunan kopi / teh / tembakau | tanpa input angkutan → 1 kopi / teh / tembakau | 100 |
 | Perkebunan tebu | tanpa input angkutan → 2 tebu | 100 |
 | Pabrik gula | 2 tebu → 1 gula | 100 |
-| Rokok kretek | 2 tembakau ATAU 1 tembakau + 1 kertas → 2 barang komersial | 100 |
+| Rokok kretek | 2 tembakau ATAU 1 tembakau + 1 kertas → 1 barang komersial | 100 |
+| Gudang impor | tanpa input angkutan → 4 karet + 1 serat + 4 barang transit | 25 |
 | Gudang ekspor hasil bumi | 1 kopi ATAU 1 teh ATAU 1 gula ATAU 1 tembakau → ekspor | 200 |
 | Timah | 1 bijih timah + 1 batubara → 2 timah | 200 |
 | Nikel | 2 bijih nikel + 1 batubara → 1 nikel | 100 |
@@ -61,6 +62,8 @@ Takaran di bawah adalah **unit gameplay**, bukan neraca massa pabrik dalam ton. 
 | Daur ulang | 8 sampah → baja + kertas + plastik + kaca + 2 residu | 100 |
 | Insinerator | 4 sampah → 1 residu | 100 |
 | Pengolahan residu | 4 residu → pembuangan akhir | 50 |
+
+Penyeimbangan 12 Desember 2026: hasil kretek diturunkan menjadi satu barang komersial per siklus, sehingga maksimum 400 per tahun pada tingkat 4, separuh pabrik barang komersial biasa. Gudang impor memakai kapasitas 25 dengan hasil 4 karet + 1 serat + 4 barang transit: pasokan karet dan transit tetap 100–400 per tahun, sedangkan serat menjadi 25–100. Serat impor maksimum setara satu perkebunan serat. Karena biaya dan kapasitas pekerja mengikuti kapasitas siklus, keduanya ikut turun pada gudang impor. Angka ini masih memerlukan playtest ekonomi.
 
 Kapasitas mobil diturunkan dari 400 agar satu perakit tidak menuntut rantai komponen beberapa kali lebih besar dari pemasok dasarnya. Minyak pangan tidak menggandakan CPO; biodiesel membutuhkan lebih banyak input daripada bahan bakar konvensional. Daur ulang mempunyai kehilangan material dan residu, sehingga bukan sumber bahan baku gratis tanpa batas. Limbah akhir selalu memiliki tujuan yang tersedia.
 

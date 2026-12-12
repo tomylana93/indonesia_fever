@@ -1872,7 +1872,7 @@ function data()
 	
 	local stockListConfig = {
 		stocks = { },
-		rule = { input = { { } }, output = { RUBBER = 1, FIBER = 1, TRANSIT_GOODS = 1 }, capacity = 100 },
+		rule = { input = { { } }, output = { RUBBER = 4, FIBER = 1, TRANSIT_GOODS = 4 }, capacity = 25 },
 	}
 
 	industryutil.addIndustryData("goods_factory", "a", generatedData, constr, stockListConfig)
