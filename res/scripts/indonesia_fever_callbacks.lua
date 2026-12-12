@@ -3,6 +3,7 @@ local industries = require "indonesia_fever_industries"
 local busStation = require "indonesia_fever_bus_station"
 local truckStation = require "indonesia_fever_truck_station"
 local roadDepot = require "indonesia_fever_road_depot"
+local tramDepot = require "indonesia_fever_tram_depot"
 local callbacks = {}
 
 local function bucket(fileName, seed, salt)
@@ -43,6 +44,9 @@ function callbacks.constructionCallback(fileName, data)
 	end
 	if resource == "depot/road_depot_era_a.con" and type(data) == "table" then
 		return roadDepot.adjust(data)
+	end
+	if resource == "depot/tram_depot_era_a.con" and type(data) == "table" then
+		return tramDepot.adjust(data)
 	end
 	if type(data) ~= "table" or type(data.updateFn) ~= "function" then return data end
 	local original = data.updateFn

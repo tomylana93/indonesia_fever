@@ -66,8 +66,40 @@ local multipleUnitFilterList = {
 
 local filter = {}
 
-function filter.install()
-	addFileFilter("model/vehicle", util.baseGameFilter("res/models/model/vehicle/", vehicleFilterList))
+local function historicalAvailability(fileName, data, options)
+	fileName = fileName:gsub("\\", "/")
+	local prefix = "res/models/model/vehicle/"
+	local stock = fileName:sub(1, #prefix) == prefix
+	local own = options.modId and (options.modId .. "/" .. prefix)
+	local start = own and fileName:find(own, 1, true)
+	local bundled = start and (start == 1 or fileName:sub(start - 1, start - 1) == "/")
+	if not stock and not bundled then return true end
+	local metadata = type(data) == "table" and data.metadata
+	local vehicle = metadata and metadata.transportVehicle
+	if not vehicle then return true end
+	local carrier = vehicle.carrier
+	local engines = metadata.railVehicle and metadata.railVehicle.engines or {}
+	-- Wagons keep their stock dates; the depot and available locomotives gate rail service.
+	local first = carrier == "TRAM" and 1869 or carrier == "RAIL" and #engines > 0 and 1867
+	if not first then return true end
+	for _, engine in ipairs(engines) do
+		if engine.type == "ELECTRIC" then
+			first = math.max(first, carrier == "TRAM" and options.tramElectric or options.railElectric)
+		elseif engine.type == "STEAM" and carrier == "TRAM" then
+			first = math.max(first, 1881)
+		end
+	end
+	-- Hide the model entirely when its stock introduction precedes Indonesia's timeline.
+	-- Never rewrite vehicle availability or affect third-party mods.
+	return ((metadata.availability or {}).yearFrom or 0) >= first
+end
+
+function filter.install(options)
+	options = options or { tramElectric = 1899, railElectric = 1925 }
+	local allowed = util.baseGameFilter("res/models/model/vehicle/", vehicleFilterList)
+	addFileFilter("model/vehicle", function(fileName, data)
+		return allowed(fileName) and historicalAvailability(fileName, data, options)
+	end)
 	addFileFilter("multipleUnit", util.baseGameFilter("res/config/multiple_unit/", multipleUnitFilterList))
 end
 

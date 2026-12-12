@@ -72,6 +72,16 @@ Stock models, meshes, materials, and some construction/texture resources are pac
 - On leaves the configured density unchanged so other mods can supply it. Apply option changes by reloading the game.
 - Offline checks cover option values, exact vehicle filtering, shared utilities, and localization. In-game check (December 2026): with Off, a new map loads without crashing and no animals appear. Native-engine validation is still required for the option UI and existing-save state after the game-script filename change to `indonesia_fever_industry.lua`.
 
+## Early Transport Timeline
+
+- With `vehicle_set = 1` (Historical), `res/scripts/indonesia_fever_timeline.lua` sets roads and the road depot/shipyard to at least 1850, tracks/train depot/station/modules to at least 1867, and the tram depot to at least 1869. Later infrastructure dates stay intact.
+- Vehicle dates must never be rewritten. The existing `indonesia_fever_vehicle_filter.lua` script owns both the whitelist and the timeline exclusion filter for stock and this mod's bundled powered rail vehicles introduced before 1867, trams before 1869, steam trams before 1881, and electric rail/tram vehicles introduced before the selected catenary dates. Other mods pass through. Wagons retain their stock dates and rely on the depot/locomotive gate.
+- Rejected vehicles are hidden entirely, not delayed until the threshold. With the current whitelist and All regions, Baldwin (1871) and Horse Trolley Car (1871) are the first surviving locomotive and horse tram; individual regions can have longer gaps. Do not retime them to fill the gaps without user instructions.
+- Ordinary roads stay available from 1850. The native road toolbar's tram-track toggle has no verified separate start-year setting and is not gated by this hook. Construction `tramTrack`/catenary parameters are gated; native UI acceptance remains open.
+- `res/scripts/indonesia_fever_tram_depot.lua` gives the stock tram depot a matching purple menu card and the mod's era entrance streets, preserving stock lanes/catenary behavior. Generate both depot cards with `python tools/road_depot/make_depot_icons.py`; `tools/icons/street/tram-front.svg` is an original CC0 glyph.
+- Validate with `python tools/road_depot/check_timeline.py --game-res <game-res>` as well as the existing feature checks. Native purchase menus, date transitions and existing saves still need testing. File-filter exclusions can affect existing vehicles in saves.
+- Sources: [first railway service, KAI](https://www.kai.id/publikasi/artikel-berita/naik-kereta-menyusuri-sejarah-kai-heritage-week-ajak-jelajah-jejak-awal-rel-indonesia), [horse trams, Jakarta](https://smartcity.jakarta.go.id/blog/transportasi-jakarta-dari-masa-ke-masa/), [steam trams, ANRI](https://anri.go.id/download/naskah-sumber-arsip-seri-perkeretaapian-di-indonesia-1586394952). ANRI uses 1881 for steam trams; other histories use 1883 for the conversion/opening. Both exclude the stock 1877 Dampftram under this policy.
+
 ## Town Street Layout Setting
 
 - `town_street_layout` keeps its saved option indices: 0 = Grid (default, stock 0 degrees), 1 = Slightly irregular (10 degrees), 2 = Organic (25 degrees).

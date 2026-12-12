@@ -133,7 +133,12 @@ function data()
 
 				-- Load vehicle filter script if Indonesian (Historical) is selected
 				if params.vehicle_set == 1 then
-					require("indonesia_fever_vehicle_filter").install()
+					require("indonesia_fever_vehicle_filter").install({
+						modId = getCurrentModId(),
+						tramElectric = game.config.tramCatenaryYearFrom,
+						railElectric = game.config.trackCatenaryYearFrom,
+					})
+					require("indonesia_fever_timeline").install(getCurrentModId())
 				end
 
 				game.config._IndonesiaFever_TownSpawning = params.townspawning or 0

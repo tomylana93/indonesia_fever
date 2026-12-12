@@ -1,0 +1,5 @@
+<!-- Original Indonesia Fever glyph, CC0. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+ <path fill="#fff" fill-rule="evenodd" d="M112 96h288v264H112zM144 128h96v120h-96zM272 128h96v120h-96zM144 304a20 20 0 1 0 40 0a20 20 0 1 0-40 0zM328 304a20 20 0 1 0 40 0a20 20 0 1 0-40 0z"/>
+ <path fill="#fff" d="M144 376h48l-40 104h-48zm176 0h48l40 104h-48zM176 32h160v24H176zm68 16h24v48h-24zM152 416h208v20H152z"/>
+</svg>
