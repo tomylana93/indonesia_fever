@@ -59,6 +59,17 @@ print(f'Asset references: {reference_count}; missing: {len(set(asset_errors))}',
 if asset_errors:
     raise SystemExit('\n'.join(sorted(set(asset_errors))))
 files = sorted(p.as_posix() for p in Path('res/construction/industry').glob('*.con'))
+# Stock street-station sources, read-only from the archive, for the truck station hook.
+def long_string(text):
+    level = 0
+    while f']{"=" * level}]' in text:
+        level += 1
+    return f'[{"=" * level}[\n{text}]{"=" * level}]'
+street_station = {}
+with ZipFile(base / 'construction/construction.zip') as bundle:
+    for name in bundle.namelist():
+        if name.startswith('station/street/') and name.endswith(('.con', '.module')):
+            street_station[name] = bundle.read(name).decode('utf-8-sig')
 syntax = sorted(p.as_posix() for p in Path('.').rglob('*') if p.is_file() and p.suffix in {'.lua', '.con', '.mdl', '.mtl', '.gtex', '.gen'})
 source = '\n'.join([
     'GAME_RES = ' + quote(base),
@@ -66,6 +77,7 @@ source = '\n'.join([
     'CARGO_FILES = {' + ','.join(map(quote, sorted(Path('res/config/cargo_types').glob('*.lua')))) + '}',
     'SYNTAX_FILES = {' + ','.join(map(quote, syntax)) + '}',
     'STREET_FILES = {' + ','.join(map(quote, sorted(Path('res/config/street').rglob('*.lua')))) + '}',
+    'VANILLA_STREET_STATION = {' + ','.join('[' + quote(k) + ']=' + long_string(v) for k, v in sorted(street_station.items())) + '}',
     'dofile("tests/industries.lua")',
 ]).encode()
 try:

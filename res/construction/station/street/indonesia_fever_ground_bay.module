@@ -1,0 +1,68 @@
+local transf = require "transf"
+local vec3 = require "vec3"
+
+-- Ground-level loading bay for the stock modular truck station. It fills a cargo platform slot like
+-- station/street/cargo_platform.module, but its cargo lanes run at ground level and it has no raised
+-- platform, so the station surface shows through and no kerb surrounds it. Models come from
+-- tools/make_truck_station_models.py.
+local folder = "station/road/indonesia_fever_ground_bay/"
+
+function data()
+
+return {
+	cost = {
+		price = 16000,
+	},
+	category = {
+		categories = { "cargo", },
+	},
+	description = {
+		name = _("Ground-level loading bay"),
+		description = _("Unpaved loading area for waiting cargo, at road level and without a raised platform."),
+		icon = "ui/construction/station/street/indonesia_fever_ground_bay.tga"
+	},
+	availability = {
+		yearFrom = 0,
+		yearTo = 0
+	},
+	type = "street_terminal_cargo",
+	order = {
+		value = 7,
+	},
+	metadata = {
+		cargo = true,
+		indonesiaFeverGroundBay = true,
+	},
+
+	updateFn = function(result, transform, tag, slotId, addModelFn, params)
+		local coordI, coordJ = result.DemangleId(slotId)
+		local right = coordI >= 0
+		local rotation = right and 0 or math.pi
+
+		-- Same end rule as the stock platform: close the bay where the next slot is empty.
+		if params.modules[result.MangleId({ coordI, right and coordJ + 1 or coordJ - 1, 1 })] == nil then
+			addModelFn(folder .. "cargo_end_top.mdl", transf.rotZTransl(rotation, vec3.new(.0, .0, .0)))
+		end
+		if params.modules[result.MangleId({ coordI, right and coordJ - 1 or coordJ + 1, 1 })] == nil then
+			addModelFn(folder .. "cargo_end_btm.mdl", transf.rotZTransl(rotation, vec3.new(.0, .0, .0)))
+		end
+
+		-- The terminal model must be added last: the station reads it as #result.models - 1.
+		addModelFn(folder .. result.erastr .. "cargo_path_rep" .. result.cat .. ".mdl", transf.rotZTransl(rotation, vec3.new(right and -7.5 or 7.5, .0, .0)))
+		result.coord2terminalInfo[coordI][coordJ] = {
+			model = #result.models - 1,
+			terminal = 0,
+		}
+	end,
+
+	getModelsFn = function()
+		return {
+			{
+				id = "station/road/streetstation/era_a/cargo_pltfrm_r_rep.mdl",
+				transf = transf.transl(vec3.new(.0, .0, -0.3)),
+			},
+		}
+	end
+}
+
+end

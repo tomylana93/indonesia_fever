@@ -103,67 +103,213 @@ check('all industries load with installed industryutil', function()
 	end
 end)
 local cb = require 'indonesia_fever_callbacks'
-check('truck station options localize and use the current construction era', function()
+check('truck station hook keeps stock platforms, swaps access roads and adds a ground bay', function()
 	local labels = readData('strings.lua')
+	local util = require 'indonesia_fever_util'
+	local transf = require 'transf'
+	local stockPath = 'station/street/modular_terminal.con'
+	local groundBay = 'station/street/indonesia_fever_ground_bay.module'
 	local lamp = 'station/rail/asset/cargo_lamps.mdl'
-	local construction = {
-		constructionTemplates = {
-			{ constructionType = 'STREET_STATION', availability = { yearFrom = 1850 }, data = { params = {} } },
-		},
-		updateFn = function(params)
-			local result = {
-				erastr = params.era,
-				stations = { { tag = 0 } },
-				groundFaces = {},
-				models = { { id = 'terminal' } },
-				edgeLists = {
-					{ type = 'STREET', params = { type = 'street_station/entrance_old.lua' } },
-				},
-				leftLen = 0,
-				rightLen = 0,
-				coordI2variantAndPos = { [0] = { 1, 15 } },
-			}
-			result.terminateConstructionHook = function()
-				table.insert(result.models, { id = lamp, tag = 'platform', transf = { [13] = 15, [14] = 0, [15] = 0.34 } })
+	local stock = {}
+	local function loadStock(name)
+		if not stock[name] then
+			if name == groundBay then
+				stock[name] = readData('res/construction/' .. name)
+			else
+				local env = setmetatable({}, { __index = _G })
+				assert(load(assert(VANILLA_STREET_STATION[name], name), name, 't', env))()
+				stock[name] = env.data()
 			end
-			return result
-		end,
-	}
-	local cases = {
-		{ 1850, 'era_a/', 'old', 'asset/industry/wooden_shed_02.mdl' },
-		{ 1950, 'era_b/', 'mid', 'station/road/streetstation/asset/shelter_era_b_l_1.mdl' },
-		{ 2000, 'era_c/', 'new', 'station/road/streetstation/asset/shelter_era_c_l_1.mdl' },
-	}
-	for _, era in ipairs(cases) do
-		table.insert(construction.constructionTemplates, {
-			constructionType = 'STREET_STATION_CARGO',
-			availability = { yearFrom = era[1] },
-			data = { params = { { key = 'platL', defaultIndex = 1 } } },
-		})
+		end
+		return stock[name]
 	end
-	cb.constructionCallback('res/construction/station/street/modular_terminal.con', construction)
-	assert(#construction.constructionTemplates[1].data.params == 0)
-	for index, era in ipairs(cases) do
-		local options = construction.constructionTemplates[index + 1].data.params
-		assert(options[1].defaultIndex == (index == 1 and 0 or 1))
-		for optionIndex = 2, 3 do
-			local option = options[optionIndex]
+	local function adjusted()
+		local base = loadStock(stockPath)
+		local con = setmetatable({ constructionTemplates = {} }, { __index = base })
+		for index, template in ipairs(base.constructionTemplates) do
+			con.constructionTemplates[index] = util.copy(template)
+		end
+		con.updateFn = base.updateFn
+		return cb.constructionCallback('res/construction/' .. stockPath, con)
+	end
+	local function mangle(i, j, variant) return 200000 * (j + 100) + 100 * (i + 100) + variant end
+	local function build(con, templateIndex, platL, platR, length, year, options, platform, oneWay)
+		local layout = con.createTemplateFn({ platL = platL, platR = platR, length = length, length2 = length, year = year, templateIndex = templateIndex })
+		if oneWay then
+			-- Separate one-way entrance (bottom) and exit (top) instead of the two-way default.
+			layout[mangle(55, 0, 3)] = nil
+			layout[mangle(55, 0, 4)] = 'station/street/entrance.module'
+			layout[mangle(55, 1, 5)] = 'station/street/exit.module'
+		end
+		local modules, ids = {}, {}
+		for slotId, file in pairs(layout) do
+			if platform and file == 'station/street/cargo_platform.module' then file = platform end
+			modules[slotId] = loadStock(file)
+			ids[#ids + 1] = slotId
+		end
+		table.sort(ids)
+		local params = { year = year, tramTrack = 0, modules = modules }
+		for key, value in pairs(options) do params[key] = value end
+		local result = con.updateFn(params)
+		local slots = {}
+		for _, slot in ipairs(result.slots) do slots[slot.id] = slot end
+		-- Engine stand-in: run each placed module in its slot, then finish.
+		for _, id in ipairs(ids) do
+			local slot = assert(slots[id], 'missing slot ' .. id)
+			local tag = '__module_' .. tostring(id)
+			modules[id].updateFn(result, slot.transf, tag, id, function(model, t)
+				table.insert(result.models, { id = model, transf = transf.mul(slot.transf, t), tag = tag })
+			end, params)
+		end
+		result.terminateConstructionHook()
+		return result
+	end
+	local function fills(result)
+		local keys = {}
+		for _, face in ipairs(result.groundFaces) do
+			for _, mode in ipairs(face.modes) do
+				if mode.type == 'FILL' then keys[#keys + 1] = mode.key end
+			end
+		end
+		return keys
+	end
+	local function streets(result)
+		local types = {}
+		for _, edgeList in ipairs(result.edgeLists) do types[#types + 1] = edgeList.params.type end
+		return types
+	end
+
+	local con = adjusted()
+	for index, template in ipairs(con.constructionTemplates) do
+		local options = {}
+		for _, param in ipairs(template.data.params) do options[param.key] = param end
+		local cargo = template.constructionType == 'STREET_STATION_CARGO'
+		assert((options.indonesiaFeverAccessRoad ~= nil) == cargo and options.indonesiaFeverFence == nil, index)
+		if cargo then
+			assert(options.platL.defaultIndex == (template.availability.yearFrom == 1850 and 0 or 1))
+			local option = options.indonesiaFeverAccessRoad
 			for _, locale in ipairs({ 'en', 'id' }) do
 				assert(labels[locale][option.name], option.name)
 				for _, value in ipairs(option.values) do assert(labels[locale][value], value) end
 			end
 		end
-		local result = construction.updateFn({
-			era = era[2], year = era[1], indonesiaFeverAccessRoad = 0, indonesiaFeverFence = 1,
-		})
-		result.terminateConstructionHook()
-		assert(result.edgeLists[1].params.type == 'standard/country_x_small_' .. era[3] .. '.lua')
-		assert(result.models[1].id == 'terminal')
-		local shelterIndex = index == 1 and 2 or 3
-		assert(result.models[shelterIndex].id == era[4])
-		assert(result.models[shelterIndex].tag == 'platform')
-		assert(result.models[#result.models].id == 'asset/fence_wood.mdl')
 	end
+	local bayData = loadStock(groundBay)
+	for _, locale in ipairs({ 'en', 'id' }) do
+		assert(labels[locale][bayData.description.name] and labels[locale][bayData.description.description], locale)
+	end
+
+	-- Access roads: country and town, two-way and one-way, each era, on the stock cross-sections.
+	local base = loadStock(stockPath)
+	local stockRoads = {
+		two = readData(GAME_RES .. '/config/street/street_station/entrance_old.lua'),
+		one = readData(GAME_RES .. '/config/street/street_station/entrance_one_way_old.lua'),
+	}
+	local eras = { { 1900, 3, 'era_a', 'old' }, { 1950, 4, 'era_b', 'mid' }, { 2000, 5, 'era_c', 'new' } }
+	for _, era in ipairs(eras) do
+		for road, kind in pairs({ [0] = 'country', [1] = 'town' }) do
+			local found, types = {}, {}
+			for _, oneWay in ipairs({ false, true }) do
+				for _, street in ipairs(streets(build(con, era[2], 1, 1, 1, era[1], { indonesiaFeverAccessRoad = road }, nil, oneWay))) do
+					types[#types + 1] = street
+				end
+			end
+			for _, street in ipairs(types) do
+				assert(not street:find('/entrance_', 1, true), era[3] .. ' ' .. kind .. ' kept ' .. street)
+				local flow = street:find('_one_way_', 1, true) and 'one' or 'two'
+				assert(street == 'street_station/indonesia_fever_' .. kind .. (flow == 'one' and '_one_way_' or '_') .. era[4] .. '.lua', street)
+				found[flow] = true
+				local data, reference = readData('res/config/street/' .. street), stockRoads[flow]
+				for _, key in ipairs({ 'numLanes', 'streetWidth', 'sidewalkWidth' }) do
+					assert(data[key] == reference[key], street .. ' ' .. key)
+				end
+				assert(#(data.laneConfig or {}) == #(reference.laneConfig or {}), street .. ' lanes')
+				assert(data.sidewalkHeight == 0, street .. ' has a kerb')
+				assert(data.aiLock and data.yearFrom <= era[1] and (data.yearTo == 0 or data.yearTo >= era[1]), street)
+			end
+			assert(found.one and found.two, era[3] .. ' ' .. kind .. ' misses a flow')
+		end
+	end
+
+	local function point(model, node)
+		local m, p = model.transf, node[1]
+		local function axis(i) return m[i] * p[1] + m[i + 4] * p[2] + m[i + 8] * p[3] + m[i + 12] end
+		return axis(1), axis(2), axis(3)
+	end
+	for _, era in ipairs(eras) do
+		for _, layout in ipairs({ { 0, 2 }, { 2, 0 }, { 1, 1 }, { 3, 3 } }) do
+			local label = era[3] .. ' L' .. layout[1] .. ' R' .. layout[2]
+			local options = { indonesiaFeverAccessRoad = 0 }
+			-- Stock platforms: model list unchanged; outer slots stay free for cargo buildings.
+			local result = build(con, era[2], layout[1], layout[2], 1, era[1], options)
+			local reference = build(base, era[2], layout[1], layout[2], 1, era[1], options)
+			assert(#result.models == #reference.models, label .. ' model count')
+			for i, model in ipairs(reference.models) do assert(result.models[i].id == model.id, label .. ' model ' .. i) end
+			for _, key in ipairs(fills(result)) do
+				assert(key == (era[3] == 'era_a' and 'indonesia_fever_truck_yard.gtex.lua' or 'industry_floor_high_priority.gtex.lua'), label .. ' ' .. key)
+			end
+
+			-- Ground bays: terminals on ground-level lanes, no raised platform, lamps on the ground.
+			local bay = build(con, era[2], layout[1], layout[2], 1, era[1], options, groundBay)
+			local segments = (layout[1] + layout[2]) * 2
+			local nodes, cargoNodes, lamps = {}, {}, 0
+			for index, model in ipairs(bay.models) do
+				assert(not model.id:find('cargo_pltfrm', 1, true), label .. ' raised platform ' .. model.id)
+				if model.id == lamp then
+					lamps = lamps + 1
+					assert(math.abs(model.transf[15]) < 1e-6, label .. ' lamp floats')
+				end
+				if model.id:find('indonesia_fever_ground_bay/', 1, true) then
+					local data = readData('res/models/model/' .. model.id)
+					for _, lanes in ipairs(data.metadata.transportNetworkProvider.laneLists) do
+						if lanes.transportModes[1] == 'CARGO' then
+							for _, node in ipairs(lanes.nodes) do
+								local x, y, z = point(model, node)
+								assert(math.abs(z) < 1e-6, label .. ' cargo lane above ground')
+								local key = string.format('%.2f/%.2f', x, y)
+								nodes[key] = nodes[key] or {}
+								nodes[key][index] = true
+								if model.id:find('cargo_path_rep', 1, true) then cargoNodes[#cargoNodes + 1] = key end
+							end
+						end
+					end
+				end
+			end
+			assert(lamps == segments, label .. ' lamps ' .. lamps)
+			-- Every terminal lane end meets a neighbouring bay segment or an end cap.
+			for _, key in ipairs(cargoNodes) do
+				local owners = 0
+				for _ in pairs(nodes[key]) do owners = owners + 1 end
+				assert(owners >= 2, label .. ' loose cargo lane at ' .. key)
+			end
+			for coordI, column in pairs(bay.coord2terminalInfo) do
+				for coordJ, info in pairs(column) do
+					local terminal = bay.models[info.model + 1]
+					assert(terminal.id:find('indonesia_fever_ground_bay/' .. era[3] .. '/cargo_path_rep', 1, true), label .. ' terminal ' .. terminal.id)
+					assert(readData('res/models/model/' .. terminal.id).metadata.transportNetworkProvider.terminals[1], terminal.id)
+				end
+			end
+		end
+	end
+
+	-- Standard access and passenger stations keep the stock result.
+	for _, street in ipairs(streets(build(con, 4, 1, 1, 1, 1950, { indonesiaFeverAccessRoad = 2 }))) do assert(street:find('/entrance_', 1, true)) end
+	local passenger = build(con, 0, 1, 1, 1, 1900, { indonesiaFeverAccessRoad = 0 })
+	for _, street in ipairs(streets(passenger)) do assert(street:find('/entrance_', 1, true)) end
+	for _, key in ipairs(fills(passenger)) do assert(key == 'industry_floor_high_priority.gtex.lua') end
+
+	-- Stock access modules take the street-card icons; other modules keep theirs.
+	for _, name in ipairs({ 'entrance', 'exit', 'entrance_exit' }) do
+		local module = util.copy(loadStock('station/street/' .. name .. '.module'))
+		local icon = 'ui/construction/station/street/indonesia_fever_' .. name .. '.tga'
+		assert(cb.moduleCallback('res/construction/station/street/' .. name .. '.module', module).description.icon == icon, name)
+		for _, suffix in ipairs({ '.tga', '@2x.tga' }) do
+			assert(io.open('res/textures/' .. icon:gsub('%.tga$', suffix)), icon .. suffix)
+		end
+	end
+	local platform = util.copy(loadStock('station/street/cargo_platform.module'))
+	local icon = platform.description.icon
+	assert(cb.moduleCallback('res/construction/station/street/cargo_platform.module', platform).description.icon == icon)
 end)
 check('foreign industry is unchanged', function()
 	local con = { type = 'INDUSTRY', updateFn = function() return { rule = { capacity = 100 } } end }

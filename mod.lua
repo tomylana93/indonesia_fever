@@ -132,9 +132,10 @@ function data()
 			end
 
 			if not callbacksInstalled then
-				if callbacks.constructionCallback and callbacks.vehicleCallback then
+				if callbacks.constructionCallback and callbacks.vehicleCallback and callbacks.moduleCallback then
 					addModifier("loadModel", callbacks.vehicleCallback)
 					addModifier("loadConstruction", callbacks.constructionCallback)
+					addModifier("loadModule", callbacks.moduleCallback)
 					callbacksInstalled = true
 				else
 					print("Indonesia Fever ERROR: callbacks are not reachable")

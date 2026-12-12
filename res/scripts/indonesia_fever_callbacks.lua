@@ -9,6 +9,11 @@ local function bucket(fileName, seed, salt)
 	return (hash + salt * 7919) % 100
 end
 
+function callbacks.moduleCallback(fileName, data)
+	local resource = fileName:gsub("\\", "/"):gsub("^.*res/construction/", ""):gsub("^res/", ""):gsub("^construction/", "")
+	return truckStation.adjustModule(resource, data)
+end
+
 function callbacks.constructionCallback(fileName, data)
 	local resource = fileName:gsub("\\", "/"):gsub("^res/", ""):gsub("^construction/", "")
 	if resource == "station/street/modular_terminal.con" and type(data) == "table" then
