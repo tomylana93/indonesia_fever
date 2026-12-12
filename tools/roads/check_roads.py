@@ -9,6 +9,8 @@ from zipfile import ZipFile
 
 from PIL import Image
 
+import sys
+sys.path[:0] = [str(Path(__file__).resolve().parents[1] / group) for group in ('industries', 'roads', 'truck_station')]  # shared tool modules, also under python -P
 from industry_data import DEFAULT_GAME_RES, root, run_lua
 from make_road_report import ROAD_FILE, VEHICLE_COLUMNS, VEHICLE_FILE, csv_text, load_vehicles, road_csv
 from make_road_textures import CURB_MAPS, MAP_SIZES, MARKINGS, PAVING_TEMPLATES

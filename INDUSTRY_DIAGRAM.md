@@ -1,6 +1,6 @@
 # Diagram industri Indonesia Fever
 
-Diagram ini dibuat dari resep `res/construction/industry/*.con` (stok, `rule.input`, `rule.output`) dan kebutuhan kota di `res/scripts/indonesia_fever_towns.lua`. Angka di bawah nama industri adalah tahun ketersediaan. Kotak bergaris putus-putus adalah industri dari kelompok lain. Takaran per siklus ada di tabel di bawah tiap diagram dan di [INDUSTRIES.md](INDUSTRIES.md). Setelah mengubah resep, buat ulang dengan `python3 tools/make_industry_diagram.py`.
+Diagram ini dibuat dari resep `res/construction/industry/*.con` (stok, `rule.input`, `rule.output`) dan kebutuhan kota di `res/scripts/indonesia_fever_towns.lua`. Angka di bawah nama industri adalah tahun ketersediaan. Kotak bergaris putus-putus adalah industri dari kelompok lain. Takaran per siklus ada di tabel di bawah tiap diagram dan di [INDUSTRIES.md](INDUSTRIES.md). Setelah mengubah resep, buat ulang dengan `python3 tools/industries/make_industry_diagram.py`.
 
 `customs` (Bea cukai) tidak punya resep dan tidak digambar.
 

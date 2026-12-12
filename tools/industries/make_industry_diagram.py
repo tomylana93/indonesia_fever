@@ -6,7 +6,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))  # also under python -P
+sys.path[:0] = [str(Path(__file__).resolve().parents[1] / group) for group in ('industries', 'roads', 'truck_station')]  # shared tool modules, also under python -P
 from industry_data import DEFAULT_GAME_RES, load, root
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -75,7 +75,7 @@ def recipe(d):
     right = ', '.join(f"{n} {cargo[c]}" for c, n in sorted(d['output'].items())) or 'diserap (tujuan akhir)'
     return f"{left} → {right}"
 lines = ['# Diagram industri Indonesia Fever', '',
- 'Diagram ini dibuat dari resep `res/construction/industry/*.con` (stok, `rule.input`, `rule.output`) dan kebutuhan kota di `res/scripts/indonesia_fever_towns.lua`. Angka di bawah nama industri adalah tahun ketersediaan. Kotak bergaris putus-putus adalah industri dari kelompok lain. Takaran per siklus ada di tabel di bawah tiap diagram dan di [INDUSTRIES.md](INDUSTRIES.md). Setelah mengubah resep, buat ulang dengan `python3 tools/make_industry_diagram.py`.', '',
+ 'Diagram ini dibuat dari resep `res/construction/industry/*.con` (stok, `rule.input`, `rule.output`) dan kebutuhan kota di `res/scripts/indonesia_fever_towns.lua`. Angka di bawah nama industri adalah tahun ketersediaan. Kotak bergaris putus-putus adalah industri dari kelompok lain. Takaran per siklus ada di tabel di bawah tiap diagram dan di [INDUSTRIES.md](INDUSTRIES.md). Setelah mengubah resep, buat ulang dengan `python3 tools/industries/make_industry_diagram.py`.', '',
  '`customs` (Bea cukai) tidak punya resep dan tidak digambar.', '']
 nid = lambda k: 'n_' + k
 for title, desc, members in groups:

@@ -1,7 +1,7 @@
 # Cargo icon glyphs
 
 Glyphs from [game-icons.net](https://game-icons.net), licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
-They were recoloured, shaded and outlined by `tools/make_cargo_icons.py` to produce `res/textures/ui/hud/cargo_*.tga`.
+They were recoloured, shaded and outlined by `tools/industries/make_cargo_icons.py` to produce `res/textures/ui/hud/cargo_*.tga`.
 
 | Author | Icons |
 | --- | --- |

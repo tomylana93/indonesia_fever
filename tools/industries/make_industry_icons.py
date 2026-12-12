@@ -12,7 +12,7 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))  # also under python -P
+sys.path[:0] = [str(Path(__file__).resolve().parents[1] / group) for group in ('industries', 'roads', 'truck_station')]  # shared tool modules, also under python -P
 import make_cargo_icons as cargo_icons
 from industry_data import DEFAULT_GAME_RES, load, root
 

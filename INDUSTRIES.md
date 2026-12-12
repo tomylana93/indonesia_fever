@@ -83,11 +83,11 @@ Dokumentasi teknis acuan: [construction types](https://wiki.transportfever2.com/
 ## Pemeriksaan yang dapat diulang
 
 ```sh
-python3 tools/check_industries.py
+python3 tools/industries/check_industries.py
 # Instalasi Steam lain:
-python3 tools/check_industries.py --game-res '/path/Transport Fever 2/res'
+python3 tools/industries/check_industries.py --game-res '/path/Transport Fever 2/res'
 # Windows (contoh host ini):
-python tools/check_industries.py --game-res 'F:/SteamLibrary/steamapps/common/Transport Fever 2/res'
+python tools/industries/check_industries.py --game-res 'F:/SteamLibrary/steamapps/common/Transport Fever 2/res'
 ```
 
 Memerlukan Python 3 dan shared library Lua 5.3/5.4 (`liblua5.x` di Linux, `lua54.dll`/`lua53.dll` di PATH Windows). Pemeriksaan membaca arsip/aset game tanpa mengekstrak atau mengubahnya. Implementasi `industryutil` dan `constructionutil` dari game dipakai langsung; iterator/seed bawaan engine disediakan oleh fixture. Native engine, GPU, pathfinding dan ekonomi berjalan tidak disimulasikan.

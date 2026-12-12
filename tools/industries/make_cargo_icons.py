@@ -13,7 +13,7 @@ from pathlib import Path
 import resvg_py
 from PIL import Image, ImageChops, ImageFilter
 
-root = Path(__file__).resolve().parents[1]
+root = Path(__file__).resolve().parents[2]
 glyphs = root / 'tools/icons/cargo'
 hud = root / 'res/textures/ui/hud'
 

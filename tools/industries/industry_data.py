@@ -5,7 +5,7 @@ import json
 import os
 from pathlib import Path
 
-root = Path(__file__).resolve().parents[1]
+root = Path(__file__).resolve().parents[2]
 DEFAULT_GAME_RES = Path.home() / 'snap/steam/common/.local/share/Steam/steamapps/common/Transport Fever 2/res'
 
 # Run each industry's updateFn with the installed industryutil, as tests/industries.lua does,

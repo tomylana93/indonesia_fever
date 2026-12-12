@@ -54,7 +54,7 @@ local function adjustAccessRoads(result, params)
 	if not prefix then return end
 
 	local year = params.year or 0
-	-- Same eras as the mod's streets (tools/make_station_roads.py).
+	-- Same eras as the mod's streets (tools/truck_station/make_station_roads.py).
 	local era = year >= 1990 and "new" or year >= 1945 and "mid" or year >= 1925 and "early" or "old"
 	local twoWay = prefix .. era .. ".lua"
 	local oneWay = prefix .. "one_way_" .. era .. ".lua"
@@ -76,7 +76,7 @@ local function adjustAccessRoads(result, params)
 end
 
 -- The stock raised walkway around the truck lanes, swapped in place (model indices stay valid) for flat
--- copies from tools/make_truck_station_models.py: same person lanes at ground level, no kerb.
+-- copies from tools/truck_station/make_truck_station_models.py: same person lanes at ground level, no kerb.
 local function flattenWalkways(result)
 	for _, model in ipairs(result.models) do
 		local era, stem = model.id:match("^station/road/streetstation/pedestrian_(era_[abc])/([%w_]+)%.mdl$")
@@ -144,7 +144,7 @@ local function finishCargoStation(result, params)
 end
 
 -- Stock street-station modules and templates get the mod's card icons: access modules from
--- tools/make_street_icons.py, the others from tools/make_station_icons.py.
+-- tools/roads/make_street_icons.py, the others from tools/truck_station/make_station_icons.py.
 local iconFolder = "ui/construction/station/street/indonesia_fever_"
 local moduleIcons = {}
 for _, name in ipairs({ "entrance", "exit", "entrance_exit", "cargo_platform", "passenger_platform",

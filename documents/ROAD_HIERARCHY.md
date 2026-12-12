@@ -33,11 +33,12 @@ The Lua street resources are the source for the road inventory and icons. The ve
 Run from the project root with Python, Pillow, resvg-py and Lua 5.3 or 5.4. Pass the actual installation's resource directory when it differs from the Steam snap default.
 
 ```sh
-python tools/make_road_textures.py --game-res "<TF2>/res"
-python tools/make_street_icons.py
-python tools/make_road_report.py --game-res "<TF2>/res"
-python tools/check_roads.py --game-res "<TF2>/res"
-python tools/check_industries.py --game-res "<TF2>/res"
+python tools/roads/make_road_textures.py --game-res "<TF2>/res"
+python tools/roads/make_street_icons.py
+python tools/roads/make_road_report.py --game-res "<TF2>/res"
+python tools/roads/check_roads.py --game-res "<TF2>/res"
+python tools/industries/check_industries.py --game-res "<TF2>/res"
+python tools/truck_station/check_truck_station.py --game-res "<TF2>/res"
 ```
 
 Native checks on build 35924 are open. Start maps at the transition years to inspect AI road selection and industry connections. Check straight roads, slopes, intersections, depot joins and transitions between materials. Load a representative save with the previous road paths to verify routing and segment upgrades.

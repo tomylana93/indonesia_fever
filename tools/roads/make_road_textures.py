@@ -9,6 +9,8 @@ from zipfile import ZipFile
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 
+import sys
+sys.path[:0] = [str(Path(__file__).resolve().parents[1] / group) for group in ('industries', 'roads', 'truck_station')]  # shared tool modules, also under python -P
 from industry_data import DEFAULT_GAME_RES, root
 
 SIZE = 512

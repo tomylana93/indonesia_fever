@@ -2,6 +2,8 @@
 import json
 from pathlib import Path
 
+import sys
+sys.path[:0] = [str(Path(__file__).resolve().parents[1] / group) for group in ('industries', 'roads', 'truck_station')]  # shared tool modules, also under python -P
 from industry_data import root, run_lua
 
 STREETS = root / 'res/config/street'

@@ -81,9 +81,13 @@ Perubahan opsi berlaku setelah game dimuat ulang.
 
 ## Alat pengembang
 
-- `tools/check_industries.py`: pemeriksaan offline industri, kargo, aset, resep, lokalisasi, kendaraan dan state skrip.
-- `tools/make_cargo_icons.py`: membuat ulang ikon kargo.
-- `tools/make_industry_icons.py`: membuat ulang gambar menu industri dari resep dan ikon kargo.
-- `tools/make_street_icons.py`: membuat ulang gambar menu jalan dari konfigurasi jalan.
-- `tools/make_industry_diagram.py`: membuat ulang diagram industri dari resep.
-- `tools/industry_data.py`: pembaca resep industri dan penjalan Lua bersama untuk generator di atas.
+- `tools/industries/check_industries.py`: pemeriksaan offline industri, kargo, aset, resep, lokalisasi, kendaraan dan state skrip.
+- `tools/industries/make_cargo_icons.py`: membuat ulang ikon kargo.
+- `tools/industries/make_industry_icons.py`: membuat ulang gambar menu industri dari resep dan ikon kargo.
+- `tools/roads/make_street_icons.py`: membuat ulang gambar menu jalan dari konfigurasi jalan.
+- `tools/industries/make_industry_diagram.py`: membuat ulang diagram industri dari resep.
+- `tools/industries/industry_data.py`: pembaca resep industri dan penjalan Lua bersama untuk generator di atas.
+- `tools/roads/check_roads.py`: pemeriksaan offline jalan, tekstur jalan dan inventaris kendaraan jalan.
+- `tools/truck_station/check_truck_station.py`: pemeriksaan offline hook truck station terhadap stasiun modular bawaan.
+- `tools/truck_station/make_station_roads.py`, `make_truck_station_models.py`, `make_station_icons.py`: membuat ulang jalan akses, model ground bay/walkway, dan ikon stasiun.
+- Test Lua per fitur ada di `tests/` (`industries.lua`, `roads.lua`, `truck_station.lua`) dengan harness bersama `tests/lib.lua`.

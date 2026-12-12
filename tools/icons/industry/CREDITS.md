@@ -1,7 +1,7 @@
 # Industry icon glyphs
 
 Glyphs from [game-icons.net](https://game-icons.net), licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
-They were placed on category-coloured cards with cargo icons by `tools/make_industry_icons.py` to produce `res/textures/ui/construction/industry/*.tga`.
+They were placed on category-coloured cards with cargo icons by `tools/industries/make_industry_icons.py` to produce `res/textures/ui/construction/industry/*.tga`.
 
 | Author | Icons |
 | --- | --- |
