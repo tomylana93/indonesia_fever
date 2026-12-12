@@ -30,6 +30,11 @@ def rows(model, rect, step, stagger=False, scale=(1, 1, 1), jitter=0.4, spin=Tru
 	return {'model': model, 'rect': rect, 'step': step, 'stagger': stagger, 'scale': scale, 'jitter': jitter, 'spin': spin}
 
 
+def at(model, x, y, yaw=0):
+	"""Swap part whose footprint centre sits at (x, y) from the old model's origin, along its own axes."""
+	return (model, yaw, x, y, 'origin')
+
+
 # Farm decor that belongs to a livestock or European farm, not to an Indonesian estate.
 LIVESTOCK = ('animal/cow.mdl', 'animal/cow_2.mdl', 'animal/horse.mdl', 'animal/sheep.mdl', 'industry/farm/cow_barn.mdl', 'industry/farm/cow_barn_cort.mdl', 'industry/farm/cesspit.mdl', 'industry/farm/fence.mdl',
 	'street/street_asset_mix/mailbox_us_a.mdl', 'tree/red_delicious_apple.mdl')
@@ -160,6 +165,63 @@ LAYOUTS.update({
 	'cotton_emperium': factory('warehouse', 'asset/industry/wooden_box_03.mdl', CONTAINERS),
 })
 
+# Stock construction material lot: 147 x 102 m, access street along x = 71, four levels. Its works stand on
+# up to four spots that grow per level: a small building_1 on level 1, then building_2_base with lvl1-lvl4
+# parts stacked on the same origin (base x 1..18, lvl2 annex to x 27, lvl3 tower x -10..4, lvl4 x -20..-7).
+# Each theme maps every stock part to its own parts placed from that origin, so the works still grow per level.
+CM = 'industry/construction_material.con'
+CM_ERA = 'industry/construction_material/era_a/'
+CM_PARTS = ('building_1', 'building_2_base', 'building_2_lvl1', 'building_2_lvl2', 'building_2_lvl3', 'building_2_lvl4')
+CM_PIPES = tuple('asset/industry/' + p for p in ('pipes_large_curved_horizontal_l.mdl', 'pipes_large_curved_horizontal_r.mdl',
+	'pipes_large_curved_vertical.mdl', 'pipes_large_straight.mdl', 'pipes_small_curved_horizontal_l.mdl',
+	'pipes_small_curved_horizontal_r.mdl', 'pipes_small_curved_vertical.mdl', 'pipes_small_straight.mdl'))
+CM_CHIMNEYS = ('asset/industry/ind_chimney_2_full.mdl', 'asset/industry/ind_chimney_2_reduced.mdl', 'asset/industry/ind_chimney_3_full.mdl')
+DRY, SAW, SILO = 'industry/saw_mill/era_a/sm_dry_house.mdl', 'industry/saw_mill/era_a/sm_main_building.mdl', 'asset/ground/silo_vertical_14m_01.mdl'
+STILT, STORE, SHED = 'asset/ground/silo_vertical_stilted_9m_02.mdl', 'industry/forest/era_a/forest_storage_02.mdl', 'industry/machines_factory/era_a/warehouse_2_left.mdl'
+OFFICE, TANK = 'industry/oil_refinery/era_a/oil_refinery_main_building.mdl', 'industry/fuel_refinery/era_a/fr_fuel_tank_big.mdl'
+CM_KITS = {
+	# Brick works: drying sheds round a tall kiln chimney, clay heaps.
+	'brick': ([at(DRY, 1, -3), at('asset/industry/ind_chimney_1_reduced.mdl', 9, 3)], [at(SAW, 9.6, -1.2)], [],
+		[at(DRY, 23, -1, 90)], [at('asset/industry/ind_chimney_1_full.mdl', -3, -1)], [at(DRY, -13, -4, 90), at('asset/ground/heap_small.mdl', -13, 6)]),
+	# Cement: a crusher house, clusters of tall silos, a horizontal kiln and a wide chimney.
+	'cement': ([at('industry/iron_ore_mine/era_a/iom_main_building.mdl', 1.3, 0)], [at(SILO, x, y) for x in (6.5, 12.5) for y in (-4.5, 1.5)], [],
+		[at('asset/ground/silo_horizontal_02.mdl', 22.5, -2, 90), at('asset/ground/silo_horizontal_02.mdl', 22.5, 4, 90)],
+		[at('asset/industry/ind_chimney_3_full.mdl', -3, -1, 90)], [at(SILO, -16, -5), at(SILO, -10, -5), at(SILO, -13, 4)]),
+	# Concrete batching: stilted cement silos over a mixer shed, sand and gravel heaps.
+	'concrete': ([at(STORE, 1, 0, 90)], [at(STILT, x, -6) for x in (5, 9, 13)] + [at(SHED, 10, 4)], [],
+		[at('asset/ground/heap_small.mdl', 23, -2)], [at(SILO, -3, -4), at(SILO, -3, 3)], [at('asset/ground/heap_mid.mdl', -13, 0)]),
+	# Building materials yard: timber stores and plain warehouses.
+	'yard': ([at(STORE, 1, 0, 90)], [at(SHED, 9.6, -1.2)], [], [at('industry/forest/era_a/forest_storage_01.mdl', 22.5, 0)],
+		[at('industry/iron_ore_mine/era_a/iom_warehouse_1.mdl', -3, 0)], [at(STORE, -13, 0)]),
+	# Steel, glass and concrete supply: an office, a plain hall, steel containers and a tower.
+	'supply': ([at(OFFICE, 1, 0)], [at('industry/fuel_refinery/era_a/fr_building_1_plain.mdl', 9.6, -1.2)], [],
+		[at('asset/ground/container_big_steel.mdl', 23, -4), at('asset/ground/container_big_steel.mdl', 23, 4)],
+		[at('industry/iron_ore_mine/era_a/iom_side_building.mdl', -3, -1)], [at('industry/machines_factory/era_a/warehouse_2_right.mdl', -13, 0)]),
+	# Glass works: a furnace hall with a tall chimney and fuel tanks.
+	'glass': ([at('industry/iron_ore_mine/era_a/iom_main_building.mdl', 1.3, 0)], [at('industry/fuel_refinery/era_a/fr_building_1_plain.mdl', 9.6, -1.2)], [],
+		[at(TANK, 22.5, -4), at(TANK, 22.5, 4)], [at('asset/industry/ind_chimney_1_full.mdl', -3, -1)], [at(OFFICE, -13, 0, 90)]),
+	# Recycling: sorting sheds, waste heaps and skips.
+	'recycling': ([at(SHED, 1, 0)], [at('industry/machines_factory/era_a/warehouse_2_right.mdl', 9.6, -1.2)], [],
+		[at('asset/ground/heap_small.mdl', 23, -3), at('asset/ground/container_waste1.mdl', 23, 5, 90)], [at('asset/ground/heap_mid.mdl', -3, 0)], [at(STORE, -13, 0)]),
+}
+
+
+def works(kit, keep_pipes=False, keep_chimneys=False):
+	"""Construction material recipe: every stock building part becomes the kit's parts."""
+	return {'base': CM, 'swap': {CM_ERA + part + '.mdl': parts for part, parts in zip(CM_PARTS, CM_KITS[kit])},
+		'drop': (() if keep_pipes else CM_PIPES) + (() if keep_chimneys else CM_CHIMNEYS)}
+
+
+LAYOUTS.update({
+	'brick_works': works('brick', keep_chimneys=True),
+	'cement_plant': works('cement', keep_pipes=True, keep_chimneys=True),
+	'concrete_factory': works('concrete', keep_pipes=True),
+	'construction_material': works('yard'),
+	'construction_material_ii': works('supply'),
+	'glass_factory': works('glass', keep_pipes=True, keep_chimneys=True),
+	'recycling_center': works('recycling'),
+})
+
 # --- Lua table literals (strings, numbers and nested tables only, as the game's layout export writes them) ---
 
 TOKEN = re.compile(r'\s*(?:(--[^\n]*)|("(?:[^"\\]|\\.)*")|([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)|([A-Za-z_]\w*)|(\S))', re.S)
@@ -287,14 +349,15 @@ def centre(model):
 
 def replace(m, old, new):
 	"""Yield (model, transform) for a swapped model. A plain name keeps the old origin. A part (name, yaw[, dx, dy]),
-	or a list of parts, puts each part's footprint centre on the old model's, shifted dx/dy along the old model's
+	or a list of parts (empty drops the model), puts each part's footprint centre on the old model's
+	(or at its origin, see at()), shifted dx/dy along the old model's
 	own axes and turned by yaw degrees, so buildings with other origins and sizes line up."""
 	if isinstance(new, str):
 		yield new, m
 		return
-	ox, oy = centre(old)
-	for model, yaw, *shift in ([new] if isinstance(new[0], str) else new):
-		dx, dy = shift or (0, 0)
+	for model, yaw, *shift in ([new] if new and isinstance(new[0], str) else new):
+		dx, dy, *origin = shift or (0, 0)
+		ox, oy = (0, 0) if origin else centre(old)
 		nx, ny = centre(model)
 		yield model, multiply(multiply(m, transform(ox + dx, oy + dy, yaw)), transform(-nx, -ny))
 

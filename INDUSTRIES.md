@@ -95,7 +95,19 @@ Kelompok goods_factory (Desember 2026): 19 industri di atas lot goods_factory st
 | Modern | blok beton pabrik kimia tanpa cerobong | elektronik, komputer, perangkat, multimedia, pusat TI, pusat komersial modern |
 | Gudang ekspor | gudang rendah memanjang dan kantor | ekspor hasil bumi, gedung ekspor, cotton emporium |
 
-Industri dalam satu tema memakai bangunan yang sama dan hanya berbeda di peti dan aksen. Kelompok industri lain masih memakai salinan layout stock sampai kelompok itu ditambahkan ke `LAYOUTS`. Perlu dicek di game untuk goods_factory: dok dan pintu bangunan pengganti menghadap ke halaman atau tidak, bangunan tidak menutupi tumpukan kargo atau lane, serta tampilan tiap tingkat saat naik level. Perlu dicek di game: tinggi dan skala tanaman, jarak tanaman dengan bangunan, truk masuk/keluar, performa dengan 300–400 model per lot, dan apakah perkebunan di save lama ikut berganti layout setelah dimuat ulang.
+Industri dalam satu tema memakai bangunan yang sama dan hanya berbeda di peti dan aksen. Kelompok construction_material (Desember 2026): tujuh industri di atas lot construction_material stock (147 × 102 m, empat tingkat). Bangunan stock tumbuh per tingkat di sampai empat titik (`building_1` di tingkat 1, lalu `building_2_base` dengan bagian `lvl1`–`lvl4` bertumpuk di origin yang sama). Setiap bagian stock dipetakan ke bagian tema yang diletakkan dari origin itu, jadi pabrik tetap tumbuh per tingkat. Pipa dan cerobong stock hanya dipertahankan untuk tema yang memakainya. Stock lane, marka, border, ramp, pagar dan lane tetap stock.
+
+| Industri | Tema |
+| --- | --- |
+| Pabrik bata | gudang pengering di sekitar cerobong tungku tinggi, tumpukan tanah liat |
+| Pabrik semen | rumah penghancur, kelompok silo tinggi, tungku horizontal, cerobong lebar |
+| Pabrik beton | silo semen bertiang di atas gudang pengaduk, tumpukan pasir dan kerikil |
+| Bahan bangunan | gudang kayu dan gudang biasa |
+| Bahan bangunan II | kantor, hall polos, kontainer baja dan menara |
+| Pabrik kaca | hall tungku dengan cerobong tinggi dan tangki bahan bakar |
+| Daur ulang | gudang pemilahan, tumpukan sampah dan bak sampah |
+
+Kelompok industri lain masih memakai salinan layout stock sampai kelompok itu ditambahkan ke `LAYOUTS`. Perlu dicek di game untuk construction_material: tumpukan bahan dan bangunan baru tidak bertabrakan dengan ramp konveyor, dan pertumbuhan bangunan terlihat wajar saat naik tingkat. Perlu dicek di game untuk goods_factory: dok dan pintu bangunan pengganti menghadap ke halaman atau tidak, bangunan tidak menutupi tumpukan kargo atau lane, serta tampilan tiap tingkat saat naik level. Perlu dicek di game: tinggi dan skala tanaman, jarak tanaman dengan bangunan, truk masuk/keluar, performa dengan 300–400 model per lot, dan apakah perkebunan di save lama ikut berganti layout setelah dimuat ulang.
 
 ## Kompatibilitas dan perlindungan save
 
