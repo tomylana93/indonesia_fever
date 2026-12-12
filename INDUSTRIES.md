@@ -1,6 +1,6 @@
 # Industri Indonesia: catatan implementasi dan validasi
 
-Status 31 Oktober 2026: implementasi lokal, belum diuji bermain langsung. Target adalah Transport Fever 2 **35924**, sesuai log game terpasang dan build stabil teratas pada [release notes resmi](https://wiki.transportfever2.com/doku.php?id=releasenotes). Tidak ditujukan untuk Transport Fever 3.
+Status 12 Desember 2026: implementasi lokal dengan uji penempatan native dan pemeriksaan visual per kategori. Playtest transport dan ekonomi jangka panjang masih terbuka. Target adalah Transport Fever 2 **35924**, sesuai log game terpasang dan build stabil teratas pada [release notes resmi](https://wiki.transportfever2.com/doku.php?id=releasenotes). Tidak ditujukan untuk Transport Fever 3.
 
 ## Cara memakai
 
@@ -107,9 +107,9 @@ Industri dalam satu tema memakai bangunan yang sama dan hanya berbeda di peti da
 | Pabrik kaca | hall tungku dengan cerobong tinggi dan tangki bahan bakar |
 | Daur ulang | gudang pemilahan, tumpukan sampah dan bak sampah |
 
-Kelompok industri lain masih memakai salinan layout stock sampai kelompok itu ditambahkan ke `LAYOUTS`. Perlu dicek di game untuk construction_material: tumpukan bahan dan bangunan baru tidak bertabrakan dengan ramp konveyor, dan pertumbuhan bangunan terlihat wajar saat naik tingkat. Perlu dicek di game untuk goods_factory: dok dan pintu bangunan pengganti menghadap ke halaman atau tidak, bangunan tidak menutupi tumpukan kargo atau lane, serta tampilan tiap tingkat saat naik level. Perlu dicek di game: tinggi dan skala tanaman, jarak tanaman dengan bangunan, truk masuk/keluar, performa dengan 300–400 model per lot, dan apakah perkebunan di save lama ikut berganti layout setelah dimuat ulang.
+Seluruh 73 industri tercakup dalam `LAYOUTS`. Perlu dicek di game untuk construction_material: tumpukan bahan dan bangunan baru tidak bertabrakan dengan ramp konveyor, dan pertumbuhan bangunan terlihat wajar saat naik tingkat. Perlu dicek di game untuk goods_factory: dok dan pintu bangunan pengganti menghadap ke halaman atau tidak, bangunan tidak menutupi tumpukan kargo atau lane, serta tampilan tiap tingkat saat naik level. Perlu dicek di game: tinggi dan skala tanaman, jarak tanaman dengan bangunan, truk masuk/keluar, performa dengan 300–400 model per lot, dan apakah perkebunan di save lama ikut berganti layout setelah dimuat ulang.
 
-Kelompok food_processing_plant (Desember 2026) mencakup enam industri dengan empat tingkat. Generator menyusun hall dan gudang dalam tapak bangunan asal, lalu mengganti silo sesuai fungsi industri. Dekorasi atap mengikuti penggantian hall dengan menghapus perlengkapan atap asal. Fishery memakai varian layout sendiri dan menunggu refactor tersendiri.
+Kelompok food_processing_plant (Desember 2026) mencakup enam industri dengan empat tingkat. Generator menyusun hall dan gudang dalam tapak bangunan asal, lalu mengganti silo sesuai fungsi industri. Dekorasi atap mengikuti penggantian hall dengan menghapus perlengkapan atap asal. Fishery mendapat resep generator tersendiri untuk gudang penanganan ikan dan tangki pengolahan.
 
 | Industri | Susunan bangunan |
 | --- | --- |
@@ -201,6 +201,18 @@ python tools/industries/check_industries.py --game-res 'F:/SteamLibrary/steamapp
 Memerlukan Python 3 dan shared library Lua 5.3/5.4 (`liblua5.x` di Linux, `lua54.dll`/`lua53.dll` di PATH Windows). Pemeriksaan membaca arsip/aset game tanpa mengekstrak atau mengubahnya. Implementasi `industryutil` dan `constructionutil` dari game dipakai langsung; iterator/seed bawaan engine disediakan oleh fixture. Native engine, GPU, pathfinding dan ekonomi berjalan tidak disimulasikan.
 
 Hasil lokal 9 Desember 2026 (Windows, Python 3.15.2, Lua 5.4.6): 21 kelompok pemeriksaan lulus; 73 industri, 207 tingkat, 67 kargo; 6.815 referensi aset ditemukan, tidak ada yang hilang. Pemeriksaan mencakup sintaks, resep, kapasitas penyimpanan, tekstur tanah, lokalisasi en/id, jalur pasokan dan tujuan setiap tahun 1850–2030, kompartemen kendaraan, kebutuhan kota, kegagalan command, save/load skrip, serta batas kota industri.
+
+Hasil offline 12 Desember 2026 mencakup 26 kelompok pemeriksaan industri ditambah sinkronisasi generator, 73 industri, 207 tingkat, 67 kargo, dan 8.382 referensi aset dengan 0 aset hilang. Checker roads, truck_station dan road_depot juga lulus.
+
+## Uji layout native pada 12 Desember 2026
+
+Transport Fever 2 build 35924 Windows memuat peta editor datar berukuran Medium, format 1:1, dengan Indonesia Fever, Deluxe content, Sandbox mode dan No costs. Skrip uji sementara menempatkan semua 73 industri pada seluruh 207 tingkat menggunakan proposal konstruksi engine. Seluruh 207 callback penempatan mengembalikan `success = true`.
+
+Pemeriksaan kamera dilakukan pada 23 tampilan perwakilan. Sawit, teh dan tebu memperlihatkan variasi tanaman. Barang komersial, semen, pangan, ban, mesin, kilang minyak, perkakas, fishery dan pengolahan limbah diperiksa pada tingkat tertinggi. Aluminium diperiksa pada tingkat 2, kertas pada tingkat 2, serta tambang besi, landfill, pasir, batu bara, farm, kehutanan, sumur minyak dan customs pada tingkat 1. Pada tampilan yang diperiksa, model dan material dimuat serta susunan fasilitas dapat dilihat dengan jelas. Pemeriksaan ini berupa sampling visual per kategori.
+
+Percobaan pertama pada helper uji melewatkan parameter `seed` sehingga engine mencatat assertion dan penempatan gagal. Helper diperbaiki dengan `seed = 42`, lalu seluruh 207 penempatan berhasil. Assertion itu berasal dari proposal helper uji. Skrip runtime mod dipulihkan setelah pengujian dan debug mode dikembalikan ke pengaturan awal.
+
+Peta hasil uji disimpan sebagai `New Game` pada folder userdata `local/scenarios`. Bukti callback dan daftar kasus tersedia pada artefak sesi `native_build_results.json` dan `native_test_log.txt`. Pemeriksaan offline akhir memverifikasi 73 industri, 207 tingkat, resep, tahun ketersediaan, terrain, akses dan stock lane terhadap versi sebelum refactor. Uji jalan truk, aliran kargo aktif, peningkatan bangunan selama simulasi, save permainan lama dan keseimbangan ekonomi tetap mengikuti checklist di bawah.
 
 ## Gerbang playtest yang masih terbuka
 
