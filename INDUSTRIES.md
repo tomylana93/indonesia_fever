@@ -109,6 +109,19 @@ Industri dalam satu tema memakai bangunan yang sama dan hanya berbeda di peti da
 
 Kelompok industri lain masih memakai salinan layout stock sampai kelompok itu ditambahkan ke `LAYOUTS`. Perlu dicek di game untuk construction_material: tumpukan bahan dan bangunan baru tidak bertabrakan dengan ramp konveyor, dan pertumbuhan bangunan terlihat wajar saat naik tingkat. Perlu dicek di game untuk goods_factory: dok dan pintu bangunan pengganti menghadap ke halaman atau tidak, bangunan tidak menutupi tumpukan kargo atau lane, serta tampilan tiap tingkat saat naik level. Perlu dicek di game: tinggi dan skala tanaman, jarak tanaman dengan bangunan, truk masuk/keluar, performa dengan 300–400 model per lot, dan apakah perkebunan di save lama ikut berganti layout setelah dimuat ulang.
 
+Kelompok food_processing_plant (Desember 2026) mencakup enam industri dengan empat tingkat. Generator menyusun hall dan gudang dalam tapak bangunan asal, lalu mengganti silo sesuai fungsi industri. Dekorasi atap mengikuti penggantian hall dengan menghapus perlengkapan atap asal. Fishery memakai varian layout sendiri dan menunggu refactor tersendiri.
+
+| Industri | Susunan bangunan |
+| --- | --- |
+| Pengolahan pangan | hall penggilingan paralel, gudang bata, deretan silo biji-bijian |
+| Minyak goreng | blok pengolahan, gudang layanan, deretan tangki |
+| Gula | hall pabrik baja sebagai ruang boiler, gudang, silo dan cerobong |
+| Rumah potong | gudang penerimaan rendah, hall pengemasan, shelter penyimpanan |
+| Percetakan | kantor, hall mesin cetak dan gudang kertas |
+| Sortir pos | hall sortir dan shelter pengiriman |
+
+Pemeriksaan offline mencakup keenam layout dan semua tingkat. Playtest perlu memeriksa arah pintu hall, perjalanan truk, tampilan peralatan penyimpanan, dan transisi tingkat.
+
 ## Kompatibilitas dan perlindungan save
 
 - Mendukung format kendaraan lama `compartments` dan format modern `compartmentsList`, termasuk `cargoBay`, `toHide` dan kapasitas asli. Muatan campuran tetap dipertahankan. Modifikasi bersifat idempoten.

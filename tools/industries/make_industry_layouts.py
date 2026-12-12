@@ -222,6 +222,66 @@ LAYOUTS.update({
 	'recycling_center': works('recycling'),
 })
 
+# Food processing works have four production levels and expanding halls. Replacement assemblies fit
+# inside each original hall footprint. The big_sides mesh surrounds big and is dropped with the hall swap.
+FOOD_BASE = 'industry/food_processing_plant.con'
+FOOD_ERA = 'industry/food_processing_plant/era_a/'
+FOOD_PARTS = ('fp_main_building_small', 'fp_main_building_medium', 'fp_main_building_big', 'fp_second_building', 'fp_silo')
+FOOD_ROOF = tuple('asset/roof/' + name + '.mdl' for name in (
+	'era_b_lamp_a_01', 'era_b_lamp_a_02', 'era_b_lamp_b_01', 'generator1', 'generator2',
+	'rooflight1', 'rooflight2', 'rooflight3', 'rooflight4', 'ventilation_cube2', 'ventilation_end_curved', 'ventilation_sphere1'))
+FOOD_HALL = 'industry/chemical_plant/era_a/cp_building_1_plain.mdl'
+FOOD_STORE = 'industry/chemical_plant/era_a/cp_building_2.mdl'
+MILL_STORE = 'industry/machines_factory/era_a/warehouse_4.mdl'
+MILL_OFFICE = 'industry/machines_factory/era_a/main_building.mdl'
+FOOD_KITS = {
+	# Grain handling sheds, growing to parallel mill halls and a long storage row.
+	'food_processing_plant': (
+		[(MILL_STORE, 90)], [(MILL_STORE, 0, -9, 0), (MILL_STORE, 0, 9, 0)],
+		[(MILL_STORE, 0, -18, 0), (MILL_STORE, 0, 0, 0), (MILL_STORE, 0, 18, 0)],
+		[(MILL_STORE, 0, -27, 0), (MILL_STORE, 0, -9, 0), (MILL_STORE, 0, 9, 0), (MILL_STORE, 0, 27, 0)],
+		[('asset/ground/silo_vertical_14m_01.mdl', 0, x, 0) for x in (-12, -4, 4, 12)]),
+	# Processing blocks, tank storage and low service buildings.
+	'cooking_oil_plant': (
+		[(FOOD_HALL, 0)], [(FOOD_HALL, 0, 0, -12), (FOOD_STORE, 90, 0, 12)],
+		[(FOOD_HALL, 0, -13, -12), (FOOD_HALL, 0, 13, -12), (FOOD_STORE, 90, 0, 15)],
+		[(FOOD_STORE, 0, x, 0) for x in (-30, -10, 10, 30)],
+		[('industry/fuel_refinery/era_a/fr_fuel_tank_big.mdl', 0, x, 0) for x in (-12, -4, 4, 12)]),
+	# Boiler hall and warehouses with a chimney between the storage bins.
+	'sugar_mill': (
+		[('industry/steel_mill/building_small.mdl', 0)],
+		[('industry/steel_mill/building_big.mdl', 0)],
+		[('industry/steel_mill/building_big.mdl', 0, -14, 0), ('industry/steel_mill/building_big.mdl', 0, 14, 0)],
+		[(MILL_STORE, 0, x, 0) for x in (-27, -9, 9, 27)],
+		[('asset/ground/silo_vertical_14m_01.mdl', 0, -11, 0), ('asset/industry/ind_chimney_1_full.mdl', 0, 0, 0), ('asset/ground/silo_vertical_14m_01.mdl', 0, 11, 0)]),
+	# Low receiving sheds and a compact packing hall.
+	'slaugtherhouse': (
+		[(FOOD_STORE, 90)], [(FOOD_STORE, 0, -9, 0), (FOOD_STORE, 0, 9, 0)],
+		[(FOOD_HALL, 0, -13, -12), (FOOD_HALL, 0, 13, -12), (FOOD_STORE, 90, 0, 15)],
+		[(FOOD_STORE, 0, x, 0) for x in (-30, -10, 10, 30)],
+		[('asset/industry/wooden_shed_01.mdl', 0, x, 0) for x in (-11, 0, 11)]),
+	# Press halls, paper stores and a separate office.
+	'printed_press': (
+		[(MILL_OFFICE, 0)], [(MILL_STORE, 0, -9, 0), (MILL_STORE, 0, 9, 0)],
+		[(MILL_STORE, 0, -18, 0), (MILL_STORE, 0, 0, 0), (MILL_STORE, 0, 18, 0)],
+		[(MILL_STORE, 90, -23, 0), (MILL_STORE, 90, 23, 0)],
+		[('industry/forest/era_a/forest_storage_01.mdl', 0, x, 0) for x in (-12, 0, 12)]),
+	# Sorting halls with separate dispatch sheds.
+	'postal_sorting_center': (
+		[(FOOD_HALL, 0)], [(FOOD_STORE, 0, -9, 0), (FOOD_STORE, 0, 9, 0)],
+		[(FOOD_STORE, 0, x, 0) for x in (-20, 0, 20)],
+		[(FOOD_STORE, 0, x, 0) for x in (-30, -10, 10, 30)],
+		[('asset/industry/wooden_shed_01.mdl', 0, x, 0) for x in (-11, 0, 11)]),
+}
+for food_name, food_parts in FOOD_KITS.items():
+	food_swap = {FOOD_ERA + part + '.mdl': assembly for part, assembly in zip(FOOD_PARTS, food_parts)}
+	LAYOUTS[food_name] = {
+		'base': FOOD_BASE,
+		'swap': food_swap,
+		'drop': FOOD_ROOF + (FOOD_ERA + 'fp_main_building_big_sides.mdl',),
+	}
+
+
 # --- Lua table literals (strings, numbers and nested tables only, as the game's layout export writes them) ---
 
 TOKEN = re.compile(r'\s*(?:(--[^\n]*)|("(?:[^"\\]|\\.)*")|([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)|([A-Za-z_]\w*)|(\S))', re.S)
