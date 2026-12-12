@@ -428,6 +428,21 @@ for quarry_name, parts in QUARRY_PROFILES.items():
  LAYOUTS[quarry_name] = {'base': 'industry/quarry.con', 'swap': {QUARRY_ERA + part + '.mdl': value for part, value in parts.items()}}
 
 
+# Coal handling halls replace the paired headframe buildings on their existing pads.
+COAL_ERA = 'industry/coal_mine/era_a/'
+LAYOUTS['coal_mine'] = {
+ 'base': 'industry/coal_mine.con',
+ 'swap': {
+  COAL_ERA + 'coal_mine_l.mdl': [(FOOD_HALL, 0)],
+  COAL_ERA + 'coal_mine_r.mdl': [(FOOD_HALL, 0)],
+  COAL_ERA + 'coal_mine_modern_l.mdl': [(FOOD_STORE, 0)],
+  COAL_ERA + 'coal_mine_modern_r.mdl': [(FOOD_STORE, 0)],
+  COAL_ERA + 'transfer_building_large.mdl': [('industry/forest/era_a/forest_barrack_02.mdl', 0)],
+  COAL_ERA + 'transfer_building_small.mdl': [('industry/forest/era_a/forest_barrack_02.mdl', 0)],
+ },
+}
+
+
 # --- Lua table literals (strings, numbers and nested tables only, as the game's layout export writes them) ---
 
 TOKEN = re.compile(r'\s*(?:(--[^\n]*)|("(?:[^"\\]|\\.)*")|([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)|([A-Za-z_]\w*)|(\S))', re.S)

@@ -151,6 +151,8 @@ Kelompok fuel_refinery (Desember 2026) mencakup kilang bahan bakar, biodiesel, p
 
 Kelompok quarry memakai barak layanan dan gudang rendah. Batu kapur mendapat silo, tanah liat mendapat tumpukan bahan, dan pasir mendapat silo bertiang. Keempat fasilitas mempunyai satu tingkat. Playtest memeriksa pertemuan fasilitas dengan ramp dan permukaan galian.
 
+Tambang batu bara memakai blok penanganan bahan dan barak servis di titik fasilitas stock. Pintu tambang dan peralatan muatan membentuk hubungan ke area produksi. Playtest memeriksa pintu tambang dan sambungan fasilitas.
+
 ## Kompatibilitas dan perlindungan save
 
 - Mendukung format kendaraan lama `compartments` dan format modern `compartmentsList`, termasuk `cargoBay`, `toHide` dan kapasitas asli. Muatan campuran tetap dipertahankan. Modifikasi bersifat idempoten.
