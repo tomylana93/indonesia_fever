@@ -544,6 +544,15 @@ LAYOUTS['tools_factory'] = {'base': 'industry/tools_factory.con', 'swap': {
  }, 'drop': ('asset/roof/era_b_lamp_b_02.mdl', 'asset/roof/rooflight3.mdl')}
 
 
+# Fish farming uses receiving sheds, packing halls and rows of round treatment tanks.
+FISH_PARTS = dict(zip(FOOD_PARTS, FOOD_KITS['slaugtherhouse']))
+FISH_PARTS['fp_silo'] = [('asset/industry/silo_spherical_01.mdl', 0, x, 0) for x in (-12, -4, 4, 12)]
+LAYOUTS['fishery'] = {'base': FOOD_BASE,
+ 'swap': {FOOD_ERA + part + '.mdl': assembly for part, assembly in FISH_PARTS.items()},
+ 'drop': FOOD_ROOF + (FOOD_ERA + 'fp_main_building_big_sides.mdl',),
+}
+
+
 # --- Lua table literals (strings, numbers and nested tables only, as the game's layout export writes them) ---
 
 TOKEN = re.compile(r'\s*(?:(--[^\n]*)|("(?:[^"\\]|\\.)*")|([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)|([A-Za-z_]\w*)|(\S))', re.S)

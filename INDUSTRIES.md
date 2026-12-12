@@ -169,6 +169,8 @@ Kelompok saw_mill mencakup penggergajian dengan gudang kayu rendah serta pabrik 
 
 Kelompok tools_factory memakai kantor rendah, bengkel kecil dan silo layanan di antara gudang modular. Fasilitas berkembang pada empat tingkat. Playtest memeriksa bengkel, pipa dan sambungan bagian gudang.
 
+Fishery memakai gudang penerimaan, hall pengemasan dan deretan tangki bulat sebagai pendekatan fasilitas budidaya serta penanganan ikan. Empat tingkat mengikuti ekspansi fasilitas. Playtest memeriksa posisi tangki dan arah dok pengemasan.
+
 ## Kompatibilitas dan perlindungan save
 
 - Mendukung format kendaraan lama `compartments` dan format modern `compartmentsList`, termasuk `cargoBay`, `toHide` dan kapasitas asli. Muatan campuran tetap dipertahankan. Modifikasi bersifat idempoten.
