@@ -157,6 +157,8 @@ Kelompok farm mencakup pertanian campuran, tanaman serat dan peternakan domba. G
 
 Kelompok forest memakai shelter rendah, gudang terbuka dan rumah pengering di sekitar halaman kayu. Playtest memeriksa bangunan di antara tumpukan kayu dan pepohonan.
 
+Kelompok chemical_plant memakai hall gudang untuk taman industri kimia dan hall tungku untuk pabrik ban. Gudang servis, silo dan cerobong membedakan susunannya pada empat tingkat. Playtest memeriksa pipa dan peralatan atap di sekitar hall pengganti.
+
 ## Kompatibilitas dan perlindungan save
 
 - Mendukung format kendaraan lama `compartments` dan format modern `compartmentsList`, termasuk `cargoBay`, `toHide` dan kapasitas asli. Muatan campuran tetap dipertahankan. Modifikasi bersifat idempoten.

@@ -470,6 +470,23 @@ LAYOUTS['forest'] = {'base': 'industry/forest.con', 'swap': {
 }}
 
 
+# Chemical process blocks and rubber works share the stock process-yard pads.
+CHEM_ERA = 'industry/chemical_plant/era_a/'
+LAYOUTS['industry_park'] = {'base': 'industry/chemical_plant.con', 'swap': {
+ CHEM_ERA + 'cp_building_1_docked.mdl': [(MILL_STORE, 0)],
+ CHEM_ERA + 'cp_building_1_plain.mdl': [(SHED, 0)],
+ CHEM_ERA + 'cp_building_2.mdl': [('industry/coal_mine/era_a/transfer_building_small.mdl', 0)],
+ CHEM_ERA + 'cp_building_1_chimney.mdl': [('asset/industry/ind_chimney_1_full.mdl', 0)],
+ }, 'drop': (CHEM_ERA + 'cp_building_1_front.mdl',)}
+LAYOUTS['tire_factory'] = {'base': 'industry/chemical_plant.con', 'swap': {
+ CHEM_ERA + 'cp_building_1_docked.mdl': [('industry/steel_mill/era_a/steel_mill_small_building.mdl', 0)],
+ CHEM_ERA + 'cp_building_1_plain.mdl': [(SHED, 0)],
+ CHEM_ERA + 'cp_building_2.mdl': [('industry/farm/barn_open.mdl', 0)],
+ CHEM_ERA + 'cp_fuel_tank_big.mdl': [('asset/ground/silo_vertical_14m_01.mdl', 0)],
+ CHEM_ERA + 'cp_building_1_chimney.mdl': [('asset/industry/ind_chimney_1_reduced.mdl', 0)],
+ }, 'drop': (CHEM_ERA + 'cp_building_1_front.mdl',)}
+
+
 # --- Lua table literals (strings, numbers and nested tables only, as the game's layout export writes them) ---
 
 TOKEN = re.compile(r'\s*(?:(--[^\n]*)|("(?:[^"\\]|\\.)*")|([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)|([A-Za-z_]\w*)|(\S))', re.S)
