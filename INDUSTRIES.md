@@ -122,6 +122,19 @@ Kelompok food_processing_plant (Desember 2026) mencakup enam industri dengan emp
 
 Pemeriksaan offline mencakup keenam layout dan semua tingkat. Playtest perlu memeriksa arah pintu hall, perjalanan truk, tampilan peralatan penyimpanan, dan transisi tingkat.
 
+Kelompok iron_ore_mine (Desember 2026) mencakup enam industri dengan satu tingkat. Fasilitas permukaan mengikuti titik bangunan stock di sekitar lubang tambang. Generator memilih bangunan servis, gudang dan peralatan yang membedakan tiap industri.
+
+| Industri | Fasilitas permukaan |
+| --- | --- |
+| Besi | lumbung servis, barak gudang dan silo tinggi |
+| Bauksit | rumah pengering dan silo, bangunan transfer dan silo bertiang |
+| Tembaga | barak memanjang, gudang terbuka dan tangki bulat |
+| Nikel | rumah pengering dan penyimpanan kecil, bangunan transfer dan silo |
+| Timah | gudang rendah dan barak, tangki bulat dan silo bertiang di titik crusher kecil |
+| Landfill | barak layanan, gudang terbuka dan tumpukan sampah pada titik crusher |
+
+Landfill menghapus ramp konveyor dan peti kayu. Bentuk terrain lubang tambang masih berasal dari layout stock. Playtest perlu memeriksa pertemuan gudang dengan jalur konveyor, ketinggian fasilitas terhadap terrain, akses kendaraan, dan tampilan landfill di dalam lubang.
+
 ## Kompatibilitas dan perlindungan save
 
 - Mendukung format kendaraan lama `compartments` dan format modern `compartmentsList`, termasuk `cargoBay`, `toHide` dan kapasitas asli. Muatan campuran tetap dipertahankan. Modifikasi bersifat idempoten.

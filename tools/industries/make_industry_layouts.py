@@ -282,6 +282,50 @@ for food_name, food_parts in FOOD_KITS.items():
 	}
 
 
+# The ore-mine surface facilities occupy small pads around a terrain pit. Assemblies use the centres
+# of the existing buildings so the replacement facilities follow those pads and their rotations.
+ORE_BASE = 'industry/iron_ore_mine.con'
+ORE_ERA = 'industry/iron_ore_mine/era_a/'
+ORE_MAIN, ORE_STORE, ORE_TOWER = (ORE_ERA + part + '.mdl' for part in ('iom_main_building', 'iom_warehouse_1', 'iom_side_building'))
+ORE_PROFILES = {
+	'iron_ore_mine': (
+		[('industry/farm/barn_small.mdl', 0)],
+		[('industry/forest/era_a/forest_barrack_02.mdl', 0)],
+		[('asset/ground/silo_vertical_14m_01.mdl', 0)]),
+	'bauxite_mine': (
+		[('industry/saw_mill/era_a/sm_dry_house.mdl', 0, -4, 0), ('asset/ground/silo_vertical_14m_01.mdl', 0, 8, 0)],
+		[('industry/coal_mine/era_a/transfer_building_small.mdl', 0)],
+		[('asset/ground/silo_vertical_stilted_9m_02.mdl', 0)]),
+	'copper_ore_mine': (
+		[('industry/forest/era_a/forest_barrack_02.mdl', 90)],
+		[('industry/farm/barn_open.mdl', 0)],
+		[('asset/industry/silo_spherical_01.mdl', 0)]),
+	'nickel_mine': (
+		[('industry/saw_mill/era_a/sm_dry_house.mdl', 0, -5, 0), ('industry/forest/era_a/forest_storage_01.mdl', 0, 7, 0)],
+		[('industry/coal_mine/era_a/transfer_building_small.mdl', 0)],
+		[('asset/ground/silo_vertical_14m_01.mdl', 0)]),
+	'tin_mine': (
+		[('industry/forest/era_a/forest_storage_02.mdl', 90)],
+		[('industry/forest/era_a/forest_barrack_02.mdl', 0)],
+		[('asset/industry/silo_spherical_01.mdl', 0)]),
+	'landfill': (
+		[('industry/forest/era_a/forest_barrack_02.mdl', 90)],
+		[('industry/farm/barn_open.mdl', 0)],
+		[('asset/ground/heap_small.mdl', 0)]),
+}
+for ore_name, (main_parts, storage_parts, tower_parts) in ORE_PROFILES.items():
+	ore_swap = {ORE_MAIN: main_parts, ORE_STORE: storage_parts, ORE_TOWER: tower_parts}
+	ore_drop = ()
+	if ore_name == 'tin_mine':
+		ore_swap[ORE_ERA + 'iom_stone_crusher_3.mdl'] = [('asset/ground/silo_vertical_stilted_9m_02.mdl', 0)]
+	if ore_name == 'landfill':
+		ore_drop = tuple(ORE_ERA + part + '.mdl' for part in ('iom_ramp_large', 'iom_ramp_small'))
+		for crusher in ('iom_stone_crusher_1', 'iom_stone_crusher_2', 'iom_stone_crusher_3'):
+			ore_swap[ORE_ERA + crusher + '.mdl'] = [('asset/ground/heap_small.mdl', 0)]
+		ore_drop += tuple('asset/industry/' + box + '.mdl' for box in ('wooden_box_01', 'wooden_box_02', 'wooden_box_04'))
+	LAYOUTS[ore_name] = {'base': ORE_BASE, 'swap': ore_swap, 'drop': ore_drop}
+
+
 # --- Lua table literals (strings, numbers and nested tables only, as the game's layout export writes them) ---
 
 TOKEN = re.compile(r'\s*(?:(--[^\n]*)|("(?:[^"\\]|\\.)*")|([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)|([A-Za-z_]\w*)|(\S))', re.S)
