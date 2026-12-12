@@ -95,3 +95,9 @@ Stock models, meshes, materials, and some construction/texture resources are pac
 - The stock depot model has one door per lane, and both play the same `open`/`close` animation. `vehicleDepot` has no per-door field, so a vehicle leaving also opens the entry door. Do not try to fix this in the hook.
 - The menu card `res/textures/ui/construction/depot/indonesia_fever_road_depot*.tga` comes from `tools/road_depot/make_depot_icons.py` (depot street colour, station card layout); do not hand-edit it.
 - In-game still required: one depot entry in the build menu with the new icon, the entrance street and yard clutter in each era, and buses and trucks entering and leaving.
+
+## Truck Unload Stop Removed
+
+- [indonesia_fever_station_filter.lua](res/scripts/indonesia_fever_station_filter.lua) is installed on every `runFn`. It adds a `model/other` file filter that rejects only the exact path `res/models/model/station/road/small_cargo.mdl`, the stock "Truck unload stop" roadside cargo stop (`streetTerminal.cargo = true`). The game therefore never loads that stop (December 2026). Station models fall under `model/other` in the stock `res/scripts/filefilterutil.lua`. Bus/tram stops, waypoints and other mods' files pass.
+- Saves that already contain a truck unload stop can fail to load or lose those stops: remove the stops before enabling this version.
+- Offline checks cover the exact path and its install from `mod.lua`. In-game still required: the stop is gone from the street station menu, and a new map loads without errors in the game log.

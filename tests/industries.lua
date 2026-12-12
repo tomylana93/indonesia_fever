@@ -6,7 +6,7 @@ check('animal option zeroes model density without filtering models', function()
 	local oldGame, oldId, oldFilter, oldModifier = game, getCurrentModId, addFileFilter, addModifier
 	local ok, err = pcall(function()
 		getCurrentModId = function() return 'indonesia_fever' end
-		addFileFilter = function() error('animal option must not filter resource files') end
+		addFileFilter = function(kind) if kind ~= 'model/other' then error('animal option must not filter resource files') end end
 		for _, option in ipairs({ 0, 1, 'missing', 'no-mod-params' }) do
 			local modifiers = {}
 			addModifier = function(kind, fn) if kind == 'loadModel' then modifiers[#modifiers + 1] = fn end end
@@ -34,10 +34,11 @@ check('animal option zeroes model density without filtering models', function()
 	assert(ok, err)
 end)
 check('town street layout option sets both street angle ranges', function()
-	local oldGame, oldId, oldModifier = game, getCurrentModId, addModifier
+	local oldGame, oldId, oldFilter, oldModifier = game, getCurrentModId, addFileFilter, addModifier
 	local ok, err = pcall(function()
 		getCurrentModId = function() return 'indonesia_fever' end
 		addModifier = function() end
+		addFileFilter = function() end
 		for option, angle in pairs({ [0] = 0.0, [1] = 10.0, [2] = 25.0, missing = 0.0 }) do
 			game = { config = { animal = {}, townMajorStreetAngleRange = 0.0, townInitialMajorStreetAngleRange = 0.0 } }
 			local params = { indonesia_fever = option == 'missing' and {} or { town_street_layout = option } }
@@ -46,7 +47,7 @@ check('town street layout option sets both street angle ranges', function()
 			assert(game.config.townInitialMajorStreetAngleRange == angle, tostring(option))
 		end
 	end)
-	game, getCurrentModId, addModifier = oldGame, oldId, oldModifier
+	game, getCurrentModId, addFileFilter, addModifier = oldGame, oldId, oldFilter, oldModifier
 	assert(ok, err)
 end)
 check('historical vehicle filters keep exact names and allow other mods', function()
@@ -65,6 +66,28 @@ check('historical vehicle filters keep exact names and allow other mods', functi
 		assert(not filter(case.prefix .. 'unlisted_' .. case.name))
 		assert(not filter(case.prefix .. case.name .. '.bak'))
 		assert(filter('mods/another_mod/' .. case.prefix .. 'unlisted.mdl'))
+	end
+end)
+check('station filter keeps only the stock truck unload stop out', function()
+	local oldGame, oldId, oldFilter, oldModifier = game, getCurrentModId, addFileFilter, addModifier
+	local filters = {}
+	local ok, err = pcall(function()
+		getCurrentModId = function() return 'indonesia_fever' end
+		addModifier = function() end
+		addFileFilter = function(kind, fn) filters[kind] = filters[kind] or {}; table.insert(filters[kind], fn) end
+		game = { config = { animal = {} } }
+		readData('mod.lua').runFn({}, nil)
+	end)
+	game, getCurrentModId, addFileFilter, addModifier = oldGame, oldId, oldFilter, oldModifier
+	assert(ok, err)
+	local list = assert(filters['model/other'], 'station filter not installed')
+	assert(#list == 1)
+	local allow = list[1]
+	assert(not allow('res/models/model/station/road/small_cargo.mdl'))
+	assert(not allow('res\\models\\model\\station\\road\\small_cargo.mdl'))
+	for _, name in ipairs({ 'res/models/model/station/bus/small_old.mdl', 'res/models/model/station/road/small_cargo.mdl.bak',
+			'res/models/model/street/signal_waypoint.mdl', 'mods/another_mod/res/models/model/station/road/small_cargo.mdl' }) do
+		assert(allow(name), name)
 	end
 end)
 check('shared table helpers isolate nested changes and compare full contents', function()

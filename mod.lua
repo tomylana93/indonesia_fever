@@ -109,6 +109,9 @@ function data()
 			-- Ported Better draft horses: keep each overridden vehicle in its own set.
 			require("indonesia_fever_draft_horses").install(settings)
 
+			-- Keep the stock truck unload stop out of the game.
+			require("indonesia_fever_station_filter").install()
+
 			local params = modParams and modParams[getCurrentModId()]
 
 			if params then
