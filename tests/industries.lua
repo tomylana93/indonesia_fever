@@ -33,6 +33,22 @@ check('animal option zeroes model density without filtering models', function()
 	game, getCurrentModId, addFileFilter, addModifier = oldGame, oldId, oldFilter, oldModifier
 	assert(ok, err)
 end)
+check('town street layout option sets both street angle ranges', function()
+	local oldGame, oldId, oldModifier = game, getCurrentModId, addModifier
+	local ok, err = pcall(function()
+		getCurrentModId = function() return 'indonesia_fever' end
+		addModifier = function() end
+		for option, angle in pairs({ [0] = 0.0, [1] = 10.0, [2] = 25.0, missing = 0.0 }) do
+			game = { config = { animal = {}, townMajorStreetAngleRange = 0.0, townInitialMajorStreetAngleRange = 0.0 } }
+			local params = { indonesia_fever = option == 'missing' and {} or { town_street_layout = option } }
+			readData('mod.lua').runFn({}, params)
+			assert(game.config.townMajorStreetAngleRange == angle, tostring(option))
+			assert(game.config.townInitialMajorStreetAngleRange == angle, tostring(option))
+		end
+	end)
+	game, getCurrentModId, addModifier = oldGame, oldId, oldModifier
+	assert(ok, err)
+end)
 check('historical vehicle filters keep exact names and allow other mods', function()
 	local oldFilter = addFileFilter
 	local filters = {}

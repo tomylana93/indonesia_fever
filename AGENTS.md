@@ -71,6 +71,12 @@ Stock models, meshes, materials, and some construction/texture resources are pac
 - On leaves the configured density unchanged so other mods can supply it. Apply option changes by reloading the game.
 - Offline checks cover option values, exact vehicle filtering, shared utilities, and localization. In-game check (December 2026): with Off, a new map loads without crashing and no animals appear. Native-engine validation is still required for the option UI and existing-save state after the game-script filename change to `indonesia_fever_industry.lua`.
 
+## Town Street Layout Setting
+
+- `town_street_layout` keeps its saved option indices: 0 = Grid (default, stock 0 degrees), 1 = Slightly irregular (10 degrees), 2 = Organic (25 degrees).
+- Non-grid options set both `game.config.townMajorStreetAngleRange` and `townInitialMajorStreetAngleRange` in `runFn`. The engine still builds blocks; this only randomizes main-street directions. The initial value applies when a town is first created (new maps); existing saves change only newly grown streets after a reload.
+- Offline checks cover the option values and localization. In-game still required: town layout, intersections, and building growth on a new map with each option.
+
 ## Truck Station Hook
 
 - [indonesia_fever_truck_station.lua](res/scripts/indonesia_fever_truck_station.lua) wraps the stock `station/street/modular_terminal.con` instead of copying it. It swaps the Era A ground fill and the access-road street types, removes the stock cargo lamps in Era A (lowered onto ground bays in later eras), and makes ground bays the Era A template default; stock platforms stay untouched so outer slots remain free for cargo-building modules. Fences and shelters were removed after an in-game review (December 2026).

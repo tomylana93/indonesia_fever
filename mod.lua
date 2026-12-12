@@ -89,6 +89,13 @@ function data()
 					values = { _("No"), _("Yes") },
 					defaultIndex = 0,
 				},
+				{
+					key = "town_street_layout",
+					name = _("param_town_street_layout"),
+					tooltip = _("tooltip_town_street_layout"),
+					values = { _("param_val_street_grid"), _("param_val_street_irregular"), _("param_val_street_organic") },
+					defaultIndex = 0,
+				},
 			},
 			visible = true,
 		},
@@ -127,6 +134,14 @@ function data()
 				end
 
 				game.config._IndonesiaFever_TownSpawning = params.townspawning or 0
+
+				-- Randomize town major street directions (degrees) instead of the stock
+				-- 0, which always lays out a straight grid. Index 0 keeps the stock value.
+				local streetAngle = ({ [1] = 10.0, [2] = 25.0 })[params.town_street_layout]
+				if streetAngle then
+					game.config.townMajorStreetAngleRange = streetAngle
+					game.config.townInitialMajorStreetAngleRange = streetAngle
+				end
 			else
 				game.config._IndonesiaFever_TownSpawning = 0
 			end
