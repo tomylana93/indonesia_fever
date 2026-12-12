@@ -3,22 +3,74 @@ local truckStation = {}
 -- Same cross-sections as street_station/entrance_*.lua, so lanes meet the station models.
 local accessRoads = { [0] = "street_station/indonesia_fever_country_", [1] = "street_station/indonesia_fever_town_" }
 
+-- Access road length option; the stock entrance modules build 20 m.
+local stockRoadLength = 20
+local roadLengths = { 20, 40, 60, 80, 100 }
+
+-- Truck station templates offer more platform columns (stock 0-3) and lengths (stock 10-30 m);
+-- the stock createTemplateFn lays out platL/platR columns of length + 1 segments of 10 m.
+local maxColumns = 6
+local maxSegments = 10
+
+local function counts(first, last, suffix)
+	local values = {}
+	for value = first, last do values[#values + 1] = tostring(value) .. suffix end
+	return values
+end
+
+-- Move the outer (snapping) end of a stock entrance street away from the station along the street.
+local function extendRoad(edgeList, length, result)
+	local edges = edgeList.edges
+	local outer = edgeList.snapNodes and edgeList.snapNodes[1]
+	if #edges ~= 2 or (outer ~= 0 and outer ~= 1) then return end
+	local scale = length / stockRoadLength
+	local far, near = edges[outer + 1], edges[2 - outer]
+	local old = { far[1][1], far[1][2], far[1][3] }
+	local offset = {}
+	for axis = 1, 3 do
+		offset[axis] = (old[axis] - near[1][axis]) * (scale - 1)
+		far[1][axis] = old[axis] + offset[axis]
+	end
+	-- Stock modules share one tangent table between both nodes: scale each table once.
+	local scaled = {}
+	for _, edge in ipairs(edges) do
+		if not scaled[edge[2]] then
+			scaled[edge[2]] = true
+			for axis = 1, 3 do edge[2][axis] = edge[2][axis] * scale end
+		end
+	end
+	-- The module's snap point sits 7 m inside that end: keep it there.
+	local snap = result.snapPoint and result.snapPoint.transf
+	if snap then
+		local dx, dy = snap[13] - old[1], snap[14] - old[2]
+		if dx * dx + dy * dy < 100 then
+			for axis = 1, 3 do snap[12 + axis] = snap[12 + axis] + offset[axis] end
+		end
+	end
+end
+
 local function adjustAccessRoads(result, params)
 	local prefix = accessRoads[params.indonesiaFeverAccessRoad]
 	if not prefix then return end
 
 	local year = params.year or 0
-	local era = year >= 1990 and "new" or year >= 1945 and "mid" or "old"
+	-- Same eras as the mod's streets (tools/make_station_roads.py).
+	local era = year >= 1990 and "new" or year >= 1945 and "mid" or year >= 1925 and "early" or "old"
 	local twoWay = prefix .. era .. ".lua"
 	local oneWay = prefix .. "one_way_" .. era .. ".lua"
+	local length = roadLengths[(params.indonesiaFeverAccessLength or 0) + 1] or stockRoadLength
 	for _, edgeList in ipairs(result.edgeLists or {}) do
 		if edgeList.type == "STREET" then
 			local street = edgeList.params.type
+			local replaced = true
 			if street == "street_station/entrance_old.lua" or street == "street_station/entrance_new.lua" then
 				edgeList.params.type = twoWay
 			elseif street == "street_station/entrance_one_way_old.lua" or street == "street_station/entrance_one_way_new.lua" then
 				edgeList.params.type = oneWay
+			else
+				replaced = false
 			end
+			if replaced and length ~= stockRoadLength then extendRoad(edgeList, length, result) end
 		end
 	end
 end
@@ -138,6 +190,13 @@ function truckStation.adjust(data)
 		end
 		if template.constructionType == "STREET_STATION_CARGO" then
 			local early = template.availability.yearFrom == 1850
+			for _, param in ipairs(template.data.params) do
+				if param.key == "platL" or param.key == "platR" then
+					param.values = counts(0, maxColumns, "")
+				elseif param.key == "length" or param.key == "length2" then
+					param.values = counts(1, maxSegments, "0 m")
+				end
+			end
 			if early then
 				-- params.templateIndex counts from 0.
 				earlyCargo[templateIndex - 1] = true
@@ -149,6 +208,15 @@ function truckStation.adjust(data)
 				key = "indonesiaFeverAccessRoad",
 				name = _("Access road"),
 				values = { _("Country road"), _("Town road") },
+				defaultIndex = 0,
+			})
+			-- A longer access road leaves room for large cargo buildings next to the street.
+			local lengths = {}
+			for _, length in ipairs(roadLengths) do lengths[#lengths + 1] = tostring(length) .. " m" end
+			table.insert(template.data.params, {
+				key = "indonesiaFeverAccessLength",
+				name = _("Access road length"),
+				values = lengths,
 				defaultIndex = 0,
 			})
 		end

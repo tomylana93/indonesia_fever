@@ -195,6 +195,17 @@ check('truck station hook keeps stock platforms, swaps access roads and adds a g
 			end
 		end
 	end
+	-- Truck station templates: up to 6 platform columns a side and 100 m, stock defaults kept.
+	for index, template in ipairs(con.constructionTemplates) do
+		local cargo = template.constructionType == 'STREET_STATION_CARGO'
+		for _, param in ipairs(template.data.params) do
+			local count = ({ platL = 7, platR = 7, length = 10, length2 = 10 })[param.key]
+			if count then
+				assert(#param.values == (cargo and count or (param.key:find('plat') and 4 or 3)), index .. ' ' .. param.key)
+				assert(param.defaultIndex < #param.values)
+			end
+		end
+	end
 	local bayData = loadStock(groundBay)
 	for _, locale in ipairs({ 'en', 'id' }) do
 		assert(labels[locale][bayData.description.name] and labels[locale][bayData.description.description], locale)
@@ -206,7 +217,7 @@ check('truck station hook keeps stock platforms, swaps access roads and adds a g
 		two = readData(GAME_RES .. '/config/street/street_station/entrance_old.lua'),
 		one = readData(GAME_RES .. '/config/street/street_station/entrance_one_way_old.lua'),
 	}
-	local eras = { { 1900, 3, 'era_a', 'old' }, { 1950, 4, 'era_b', 'mid' }, { 2000, 5, 'era_c', 'new' } }
+	local eras = { { 1900, 3, 'era_a', 'old' }, { 1930, 4, 'era_b', 'early' }, { 1950, 4, 'era_b', 'mid' }, { 2000, 5, 'era_c', 'new' } }
 	for _, era in ipairs(eras) do
 		for road, kind in pairs({ [0] = 'country', [1] = 'town' }) do
 			local found, types = {}, {}
@@ -324,6 +335,27 @@ check('truck station hook keeps stock platforms, swaps access roads and adds a g
 					assert(terminal.id:find('indonesia_fever_ground_bay/' .. era[3] .. '/cargo_path_rep', 1, true), label .. ' terminal ' .. terminal.id)
 					assert(readData('res/models/model/' .. terminal.id).metadata.transportNetworkProvider.terminals[1], terminal.id)
 				end
+			end
+		end
+	end
+
+	-- The largest template: 6 columns a side, 100 m, ground bays and stock platforms.
+	for _, case in ipairs({ { 3, 1900 }, { 5, 2000 } }) do
+		local big = build(con, case[1], 6, 6, 9, case[2], { indonesiaFeverAccessRoad = 0 })
+		local terminals = 0
+		for _, column in pairs(big.coord2terminalInfo) do for _ in pairs(column) do terminals = terminals + 1 end end
+		assert(terminals == 12 * 10, 'big station terminals ' .. terminals)
+	end
+
+	-- Access road length: the outer end moves out along the street, tangents follow.
+	for lengthIndex, length in ipairs({ 20, 40, 60, 80, 100 }) do
+		for _, oneWay in ipairs({ false, true }) do
+			local result = build(con, 4, 1, 1, 1, 1950, { indonesiaFeverAccessRoad = 1, indonesiaFeverAccessLength = lengthIndex - 1 }, nil, oneWay)
+			for _, edgeList in ipairs(result.edgeLists) do
+				local a, b = edgeList.edges[1], edgeList.edges[2]
+				local dx, dy = b[1][1] - a[1][1], b[1][2] - a[1][2]
+				local tangent = math.sqrt(a[2][1] ^ 2 + a[2][2] ^ 2)
+				assert(math.abs(math.sqrt(dx * dx + dy * dy) - length) < 1e-6 and math.abs(tangent - length) < 1e-6, 'road length ' .. length)
 			end
 		end
 	end
