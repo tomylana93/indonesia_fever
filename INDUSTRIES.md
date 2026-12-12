@@ -72,6 +72,7 @@ Penyederhanaan penting: perkebunan sawit digabung dengan pengolahan awal CPO; FO
 
 - Mendukung format kendaraan lama `compartments` dan format modern `compartmentsList`, termasuk `cargoBay`, `toHide` dan kapasitas asli. Muatan campuran tetap dipertahankan. Modifikasi bersifat idempoten.
 - Callback harga/penyimpanan industri dibatasi pada nama sumber daya industri Indonesia Fever. Mod lain yang menggunakan **nama sumber daya sama** tetap berbenturan; daftar nama tidak bisa membedakan sumber daya yang saling menimpa.
+- Jalan akses awal industri Indonesia Fever mengikuti era tahun pembangunan: `industryutil` stock selalu memakai `standard/country_small_new.lua`, callback menggantinya dengan `country_small_old` (< 1925), `_early` (< 1945), `_mid` (< 1990) atau `_new`. Jalan hanya dibuat saat industri pertama kali dibangun (tidak saat naik tingkat), jadi industri di save lama tetap memakai jalannya. Jalan bertipe lain dan industri mod lain tidak diubah.
 - Tidak mengubah RNG global atau parameter bangunan milik engine. Pos/sampah stabil untuk seed bangunan yang sama.
 - Tidak ada pembaruan massal industri, penghapusan seed, penghapusan save, atau auto-convert save vanilla.
 - Deteksi Town Tuning yang diwarisi dipertahankan: pengelolaan kebutuhan kota dimatikan saat parameter `fasterTownDevelopInterval` ditemukan. Kombinasi ini belum diuji dan dapat memerlukan penyesuaian kebutuhan kargo. Mod overhaul kargo/industri lain bukan kombinasi yang dijamin kompatibel.
@@ -97,7 +98,7 @@ Hasil lokal 9 Desember 2026 (Windows, Python 3.15.2, Lua 5.4.6): 21 kelompok pem
 ## Gerbang playtest yang masih terbuka
 
 - [ ] Map baru pada 1850, 1900, 1910, 1950, 1978, 1982, 2000 dan 2026, hanya Indonesia Fever plus mod resmi yang diperlukan oleh konfigurasi game.
-- [ ] Muat kota/industri, naikkan setiap tingkat, cek jalan akses, material, visual kargo, suara dan error di stdout.
+- [ ] Muat kota/industri, naikkan setiap tingkat, cek jalan akses (jenis jalan sesuai era peta dan tersambung ke kota), material, visual kargo, suara dan error di stdout.
 - [ ] Jalankan jalur pangan–tekstil–komersial dan perkakas–bangunan–industri; pastikan shipment/transport menggiring pertumbuhan industri.
 - [ ] Hubungkan kopi, teh, gula dan tembakau ke gudang ekspor hasil bumi; tembakau dan kertas ke pabrik kretek; cek model kargo kopi/tebu/tembakau dan pilihan muatan kendaraan.
 - [ ] Hubungkan timah ke ekspor dan kaleng; nikel ke mesin; sawit ke pangan dan biodiesel; kelola sampah hingga pembuangan akhir.

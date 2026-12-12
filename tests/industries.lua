@@ -87,6 +87,30 @@ check('foreign industry is unchanged', function()
 	cb.constructionCallback('res/construction/industry/foreign_test.con', con)
 	assert(con.updateFn == original, 'global callback rewrites another mod industry')
 end)
+check('industry access roads follow the build-year street era', function()
+	local eras = { [1850] = 'old', [1924] = 'old', [1925] = 'early', [1944] = 'early', [1945] = 'mid', [1989] = 'mid', [1990] = 'new', [2030] = 'new' }
+	local roads = 0
+	for _, path in ipairs(INDUSTRY_FILES) do
+		local con = cb.constructionCallback(path, readData(path))
+		for year, era in pairs(eras) do
+			local street = 'standard/country_small_' .. era .. '.lua'
+			assert(cb.industryStreet(year) == street, 'era for ' .. year)
+			local file = io.open('res/config/street/' .. street, 'r')
+			assert(file, 'missing ' .. street)
+			file:close()
+			local result = con.updateFn({ year = year, seed = 42, paramX = 0, paramY = 0, state = { groups = {} } })
+			for _, edgeList in ipairs(result.edgeLists or {}) do
+				if edgeList.type == 'STREET' then
+					roads = roads + 1
+					assert(edgeList.params.type == street, path .. ' ' .. year .. ' builds ' .. tostring(edgeList.params.type))
+				end
+			end
+		end
+		local upgraded = con.updateFn({ year = 2000, upgrade = true, seed = 42, paramX = 0, paramY = 0, state = { groups = {} } })
+		assert(#(upgraded.edgeLists or {}) == 0, path .. ' rebuilds roads on upgrade')
+	end
+	assert(roads > 0, 'no industry access roads checked')
+end)
 check('modern compartmentsList supports ore and preserves load configuration', function()
 	local config = { cargoEntries = { { type = 'IRON_ORE', capacity = 40, cargoBay = { childId = 2 } } }, toHide = { 'cover' } }
 	local vehicle = { metadata = { transportVehicle = { carrier = 'RAIL', compartmentsList = { { loadConfigs = { config } } } } } }

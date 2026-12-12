@@ -9,6 +9,24 @@ local function bucket(fileName, seed, salt)
 	return (hash + salt * 7919) % 100
 end
 
+-- Stock industryutil builds every industry access road as this street; swap it for the mod's
+-- country street of the build year, with the same eras as the truck station access roads.
+local stockIndustryStreet = "standard/country_small_new.lua"
+function callbacks.industryStreet(year)
+	year = tonumber(year) or 0
+	local era = year >= 1990 and "new" or year >= 1945 and "mid" or year >= 1925 and "early" or "old"
+	return "standard/country_small_" .. era .. ".lua"
+end
+
+local function adjustIndustryStreets(result, year)
+	local street = callbacks.industryStreet(year)
+	for _, edgeList in ipairs(result.edgeLists or {}) do
+		if edgeList.type == "STREET" and edgeList.params and edgeList.params.type == stockIndustryStreet then
+			edgeList.params.type = street
+		end
+	end
+end
+
 function callbacks.moduleCallback(fileName, data)
 	local resource = fileName:gsub("\\", "/"):gsub("^.*res/construction/", ""):gsub("^res/", ""):gsub("^construction/", "")
 	return truckStation.adjustModule(resource, data)
@@ -60,6 +78,7 @@ function callbacks.constructionCallback(fileName, data)
 	elseif data.type == "INDUSTRY" and industries.isOwned(fileName) then
 		data.updateFn = function(params)
 			local result = original(params)
+			if result then adjustIndustryStreets(result, params.year) end
 			if not result or not result.rule then return result end
 			local capacity = result.rule.capacity or 0
 			-- Reused stock layouts have fewer visible piles than some recipes.
