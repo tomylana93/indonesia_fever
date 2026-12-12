@@ -152,6 +152,7 @@ function data()
 			if not callbacksInstalled then
 				if callbacks.constructionCallback and callbacks.vehicleCallback and callbacks.moduleCallback then
 					addModifier("loadModel", callbacks.vehicleCallback)
+					addModifier("loadModel", callbacks.busStopCallback)
 					addModifier("loadConstruction", callbacks.constructionCallback)
 					addModifier("loadModule", callbacks.moduleCallback)
 					callbacksInstalled = true

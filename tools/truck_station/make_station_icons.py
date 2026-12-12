@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Build street-station menu images (res/textures/ui/construction/station/street/indonesia_fever_*.tga)
-in the same card style as the street and industry images.
+"""Build street-station and roadside stop menu images in the style of the street and industry cards.
 
 Each card is a white glyph on the station kind's colour (cargo or passenger), with a bottom band holding
 the kind's glyph and, for era-specific items, an era badge. Raised platforms stand on a drawn slab.
@@ -23,6 +22,7 @@ from road_data import root
 
 ICONS = root / 'tools/icons'
 OUT = root / 'res/textures/ui/construction/station/street'
+ROADSIDE_ICON = root / 'res/textures/ui/models/station/bus/small_old'
 
 KIND = {
 	'cargo': ('#B5653A', '#6B3517', ('cargo', 'cargo-crate')),
@@ -45,9 +45,10 @@ STATION = {
 	'cargo_era_a': ('cargo', ('industry', 'hand-truck'), None, 'A', None),
 	'cargo_era_b': ('cargo', ('industry', 'hand-truck'), None, 'B', None),
 	'cargo_era_c': ('cargo', ('industry', 'hand-truck'), None, 'C', None),
-	'passenger_era_a': ('passenger', ('cargo', 'person'), None, 'A', None),
+	'passenger_era_a': ('passenger', ('cargo', 'person'), 'raised', 'A', None),
 	'passenger_era_b': ('passenger', ('cargo', 'person'), None, 'B', None),
 	'passenger_era_c': ('passenger', ('cargo', 'person'), None, 'C', None),
+	'bus_stop_era_a': ('passenger', ('street', 'bus-stop-sign'), None, 'A', None),
 }
 
 
@@ -192,13 +193,17 @@ def write_module_icons():
 
 
 def main():
-	OUT.mkdir(parents=True, exist_ok=True)
 	for name in STATION:
-		image = render(name)
-		stem = OUT / f'indonesia_fever_{name}'
-		cargo_icons.save(image.resize((W, H), Image.LANCZOS), stem.with_name(stem.name + '@2x.tga'))
-		cargo_icons.save(image.resize((W // 2, H // 2), Image.LANCZOS), stem.with_name(stem.name + '.tga'))
-	print(f'Wrote {len(STATION) + write_module_icons()} station images to {OUT.relative_to(root)}')
+		write_station_icon(name)
+	print(f'Wrote {len(STATION) + write_module_icons()} station and stop icons')
+
+
+def write_station_icon(name):
+	image = render(name)
+	stem = ROADSIDE_ICON if name == 'bus_stop_era_a' else OUT / f'indonesia_fever_{name}'
+	stem.parent.mkdir(parents=True, exist_ok=True)
+	cargo_icons.save(image.resize((W, H), Image.LANCZOS), stem.with_name(stem.name + '@2x.tga'))
+	cargo_icons.save(image.resize((W // 2, H // 2), Image.LANCZOS), stem.with_suffix('.tga'))
 
 
 if __name__ == '__main__':

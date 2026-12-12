@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Run the truck station hook checks (tests/truck_station.lua) against the stock modular terminal and
-modules read-only from the installed construction.zip; never starts or edits the game."""
+"""Check the street station hook against the stock modular terminal, modules, and bus stop models
+read from the installed game archives."""
 import argparse
 import json
 import sys
@@ -30,6 +30,10 @@ def main():
 		for name in bundle.namelist():
 			if name.startswith('station/street/') and name.endswith(('.con', '.module')):
 				stock[name] = bundle.read(name).decode('utf-8-sig')
+	with ZipFile(base / 'models/model.zip') as bundle:
+		for era in ('old', 'mid', 'new'):
+			name = f'station/bus/small_{era}.mdl'
+			stock[name] = bundle.read(f'model/{name}').decode('utf-8-sig')
 	run_lua('\n'.join([
 		'GAME_RES = ' + json.dumps(base.as_posix()),
 		'VANILLA_STREET_STATION = {' + ','.join(f'[{json.dumps(k)}]={long_string(v)}' for k, v in sorted(stock.items())) + '}',

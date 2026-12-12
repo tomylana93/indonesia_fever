@@ -33,6 +33,21 @@ function callbacks.moduleCallback(fileName, data)
 	return truckStation.adjustModule(resource, data)
 end
 
+function callbacks.busStopCallback(fileName, data)
+	local resource = fileName:gsub("\\", "/"):gsub("^.*res/models/model/", ""):gsub("^models/model/", ""):gsub("^model/", "")
+	if resource ~= "station/bus/small_old.mdl" or type(data) ~= "table" then return data end
+	for _, lod in ipairs(data.lods or {}) do
+		local children = lod.node and lod.node.children or {}
+		for index = #children, 1, -1 do
+			local mesh = children[index].mesh
+			if type(mesh) == "string" and mesh:match("^station/road/streetstation/asset/shelter_era_a_") then
+				table.remove(children, index)
+			end
+		end
+	end
+	return data
+end
+
 function callbacks.constructionCallback(fileName, data)
 	local resource = fileName:gsub("\\", "/"):gsub("^res/", ""):gsub("^construction/", "")
 	if resource == "station/street/modular_terminal.con" and type(data) == "table" then

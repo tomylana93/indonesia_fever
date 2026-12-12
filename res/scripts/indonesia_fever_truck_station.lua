@@ -197,6 +197,12 @@ for _, name in ipairs({ "entrance", "exit", "entrance_exit", "cargo_platform", "
 end
 local templateEras = { [1850] = "era_a", [1920] = "era_b", [1980] = "era_c" }
 local templateKinds = { STREET_STATION = "passenger_", STREET_STATION_CARGO = "cargo_" }
+local firstPassengerYear = 1912
+local earlyPassengerModules = {
+	["station/street/passenger_platform.module"] = true,
+	["station/street/era_a_passenger_building_10_10.module"] = true,
+	["station/street/era_a_passenger_building_20_20.module"] = true,
+}
 
 -- Older-era station buildings stay available into the modern era.
 local keepAvailable = {
@@ -215,6 +221,9 @@ function truckStation.adjustModule(resource, data)
 	if keepAvailable[resource] and type(data.availability) == "table" then
 		data.availability.yearTo = 0
 	end
+	if earlyPassengerModules[resource] and type(data.availability) == "table" then
+		data.availability.yearFrom = firstPassengerYear
+	end
 	return data
 end
 
@@ -227,6 +236,9 @@ function truckStation.adjust(data)
 		local era = template.availability and templateEras[template.availability.yearFrom]
 		if kind and era and template.description then
 			template.description.icon = iconFolder .. kind .. era .. ".tga"
+		end
+		if template.constructionType == "STREET_STATION" and era == "era_a" then
+			template.availability.yearFrom = firstPassengerYear
 		end
 		if template.constructionType == "STREET_STATION_CARGO" then
 			local early = template.availability.yearFrom == 1850
@@ -282,7 +294,14 @@ function truckStation.adjust(data)
 		local result = originalUpdate(params)
 		local originalFinish = result.terminateConstructionHook
 		result.terminateConstructionHook = function()
+			local moduleModelCount = #result.models
 			if originalFinish then originalFinish() end
+			-- Stock appends platform decorations after the module models referenced by terminal groups.
+			for index = #result.models, moduleModelCount + 1, -1 do
+				if result.models[index].id:match("^station/road/streetstation/asset/shelter_era_a_[%w_]+%.mdl$") then
+					table.remove(result.models, index)
+				end
+			end
 			finishCargoStation(result, params)
 		end
 		return result

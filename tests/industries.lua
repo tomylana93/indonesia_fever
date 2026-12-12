@@ -17,6 +17,12 @@ check('animal option zeroes model density without filtering models', function()
 			}
 			if option == 'no-mod-params' then params = nil end
 			mod.runFn({}, params)
+			local busStopModifier = require('indonesia_fever_callbacks').busStopCallback
+			local busStopRegistered = false
+			for _, fn in ipairs(modifiers) do
+				if fn == busStopModifier then busStopRegistered = true end
+			end
+			assert(busStopRegistered, 'bus stop model modifier not installed')
 			-- The engine asserts the global multiplier stays above zero.
 			assert(game.config.animal.populationDensityMultiplier == 2.5)
 			assert(game.config.animal.useLocalSpawning == true)

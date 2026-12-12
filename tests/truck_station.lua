@@ -81,6 +81,10 @@ check('truck station hook keeps stock platforms, swaps access roads and adds a g
 	end
 
 	local con = adjusted()
+	assert(#con.constructionTemplates == 6)
+	for index, year in ipairs({ 1912, 1920, 1980, 1850, 1920, 1980 }) do
+		assert(con.constructionTemplates[index].availability.yearFrom == year)
+	end
 	for index, template in ipairs(con.constructionTemplates) do
 		local options = {}
 		for _, param in ipairs(template.data.params) do options[param.key] = param end
@@ -311,7 +315,24 @@ check('truck station hook keeps stock platforms, swaps access roads and adds a g
 
 	-- Stations without the option (built before it existed) and passenger stations keep the stock result.
 	for _, street in ipairs(streets(build(con, 4, 1, 1, 1, 1950, {}))) do assert(street:find('/entrance_', 1, true)) end
-	local passenger = build(con, 0, 1, 1, 1, 1900, { indonesiaFeverAccessRoad = 0 })
+	local passenger = build(con, 0, 1, 1, 1, 1912, { indonesiaFeverAccessRoad = 0 })
+	for _, year in ipairs({ 1912, 1920, 1921, 1981 }) do
+		local index = year < 1920 and 0 or year < 1980 and 1 or 2
+		local original = build(loadStock(stockPath), index, 1, 1, 1, year, {})
+		local modified = build(con, index, 1, 1, 1, year, {})
+		local removed = 0
+		local kept = {}
+		for _, model in ipairs(original.models) do
+			if model.id:find('/asset/shelter_era_a_', 1, true) then
+				removed = removed + 1
+			else
+				kept[#kept + 1] = model
+			end
+		end
+		assert((removed > 0) == (year <= 1920), year)
+		assert(util.equal(modified.models, kept), year)
+		assert(util.equal(modified.terminalGroups, original.terminalGroups), year)
+	end
 	for _, result in ipairs({ passenger, build(con, 4, 1, 1, 1, 1950, {}), build(con, 3, 0, 2, 1, 1900, { indonesiaFeverAccessRoad = 1 }) }) do
 		for _, model in ipairs(result.models) do assert(not model.id:find('indonesia_fever_walkway', 1, true), model.id) end
 	end
@@ -331,10 +352,30 @@ check('truck station hook keeps stock platforms, swaps access roads and adds a g
 		if name:match('%.module$') then
 			local module = cb.moduleCallback('res/construction/' .. name, util.copy(loadStock(name)))
 			assert((module.availability.yearTo or 0) == 0, name .. ' expires')
+			if name:find('/era_a_passenger_building_', 1, true) or name == 'station/street/passenger_platform.module' then
+				assert(module.availability.yearFrom == 1912, name)
+			else
+				assert(module.availability.yearFrom == loadStock(name).availability.yearFrom, name)
+			end
 			hasIcon(module.description.icon, name)
 		end
 	end
 	hasIcon(bayData.description.icon, groundBay)
 	for index, template in ipairs(con.constructionTemplates) do hasIcon(template.description.icon, 'template ' .. index) end
+
+	for _, era in ipairs({ 'old', 'mid', 'new' }) do
+		local path = 'station/bus/small_' .. era .. '.mdl'
+		local original = loadStock(path)
+		local modified = cb.busStopCallback('res/models/model/' .. path, util.copy(original))
+		local expected = util.copy(original)
+		if era == 'old' then
+			local children = expected.lods[1].node.children
+			for _ = 1, 3 do
+				assert(children[1].mesh:find('/asset/shelter_era_a_', 1, true))
+				table.remove(children, 1)
+			end
+		end
+		assert(util.equal(modified, expected), path)
+	end
 end)
 finishChecks()
