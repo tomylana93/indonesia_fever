@@ -57,6 +57,17 @@ def flat_walkway(source):
 	start, end = source.index('--Begin Generated'), source.index('--End Generated')
 	lanes = re.sub(r'(,\s*)0\.3(\s*\})', r'\g<1>0.0\2', source[start:end])
 	assert not re.search(r',\s*0\.3\s*\}', lanes)
+	# Stock links pair a ramp with a flat curve between the same points; flat, they would be the same
+	# edge twice, which the game rejects at load. Keep the first of each.
+	seen, kept = set(), []
+	for line in lanes.split('\n'):
+		if line.strip().startswith('{ {'):
+			key = tuple(round(float(v), 4) for v in re.findall(r'-?\d+\.?\d*', line))
+			if key in seen:
+				continue
+			seen.add(key)
+		kept.append(line)
+	lanes = '\n'.join(kept)
 	source = source[:start] + lanes + source[end:]
 	return without_meshes(source) if 'children = {' in source else source
 

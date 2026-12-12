@@ -265,7 +265,17 @@ check('truck station hook keeps stock platforms, swaps access roads and adds a g
 					local data = readData('res/models/model/' .. id)
 					assert(not data.lods[1].node.children, id .. ' keeps a mesh')
 					for _, lanes in ipairs(data.metadata.transportNetworkProvider.laneLists) do
-						for _, node in ipairs(lanes.nodes) do assert(math.abs(node[1][3]) < 1e-6, id .. ' lane above ground') end
+						-- The game refuses a lane list that connects the same two points twice.
+						local edges = {}
+						for i = 1, #lanes.nodes, 2 do
+							local a, b = lanes.nodes[i][1], lanes.nodes[i + 1][1]
+							for _, node in ipairs({ a, b }) do assert(math.abs(node[3]) < 1e-6, id .. ' lane above ground') end
+							local ka = string.format('%.3f/%.3f', a[1], a[2])
+							local kb = string.format('%.3f/%.3f', b[1], b[2])
+							local key = ka < kb and ka .. '-' .. kb or kb .. '-' .. ka
+							assert(not edges[key], id .. ' repeats lane ' .. key)
+							edges[key] = true
+						end
 					end
 				end
 			end
