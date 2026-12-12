@@ -13,7 +13,7 @@ check('every name pattern is localized in en and id', function()
 		assert(strings.id[key], 'missing id pattern: ' .. key)
 	end
 	local mod = readData('mod.lua')
-	for _, key in ipairs({ 'auto_station_name', 'auto_line_name', 'auto_name_existing' }) do
+	for _, key in ipairs({ 'auto_station_name', 'auto_line_name', 'auto_vehicle_name', 'auto_name_existing' }) do
 		local found
 		for _, param in ipairs(mod.info.params) do
 			if param.key == key then found = param end
@@ -65,7 +65,7 @@ local function world()
 	local w = { entities = {}, names = {} }
 	function w.add(e) w.entities[e.id] = e end
 	game = {
-		config = { _IndonesiaFever_AutoStationName = true, _IndonesiaFever_AutoLineName = true },
+		config = { _IndonesiaFever_AutoStationName = true, _IndonesiaFever_AutoLineName = true, _IndonesiaFever_AutoVehicleName = true },
 		interface = {
 			getTowns = function()
 				local ids = {}
@@ -176,6 +176,65 @@ check('existing stations and lines keep their names unless renaming is enabled',
 		print = print0
 		assert(ok, err)
 	end
+end)
+
+check('vehicle names use mode, line number and a two-digit number', function()
+	local en, id = naming.resolvePatterns(translator('en')), naming.resolvePatterns(translator('id'))
+	assert(naming.vehicleName(en, 'truck', 1, 3) == 'Truck 1-03', naming.vehicleName(en, 'truck', 1, 3))
+	assert(naming.vehicleName(id, 'rail_cargo', 2, 12) == 'KA Barang 2-12', naming.vehicleName(id, 'rail_cargo', 2, 12))
+	assert(naming.vehicleName(id, nil, 2, 1) == nil, 'a line without a mode names no vehicles')
+end)
+
+check('game script numbers line vehicles and keeps player names', function()
+	local w = world()
+	local print0 = print
+	print = function() end
+	local ok, err = pcall(function()
+		w.add({ id = 1, type = 'TOWN', name = 'Bandung', position = { 0, 0, 0 } })
+		addStation(w, 11, 21, nil, 1500)
+		w.add({ id = 40, type = 'LINE', name = 'Old Line', stops = { 11 } })
+		w.add({ id = 50, type = 'VEHICLE', name = 'Old Bus', line = 40 })
+		local script = loadScript()
+		scan(script)
+		addStation(w, 12, 22, nil, 60)
+		addStation(w, 13, 23, nil, 900)
+		w.add({ id = 41, type = 'LINE', name = 'Line 1', stops = { 12, 13 } })
+		w.entities[50].line = 41
+		w.add({ id = 51, type = 'VEHICLE', name = 'Bus', line = 41 })
+		w.add({ id = 52, type = 'VEHICLE', name = 'Bus', line = 41 })
+		scan(script)
+		assert(w.entities[41].name:find('^Bus 1: '), w.entities[41].name)
+		assert(w.entities[50].name == 'Old Bus', 'a vehicle from before the first run was renamed')
+		assert(w.entities[51].name == 'Bus 1-01' and w.entities[52].name == 'Bus 1-02', w.entities[51].name .. ', ' .. w.entities[52].name)
+		scan(script) -- confirms the names
+		w.entities[52].name = 'Si Biru'
+		scan(script)
+		assert(w.entities[52].name == 'Si Biru', 'player vehicle name overwritten')
+		w.entities[51] = nil -- sold
+		w.add({ id = 53, type = 'VEHICLE', name = 'Bus', line = 41 })
+		scan(script)
+		assert(w.entities[53].name == 'Bus 1-03', 'vehicle numbers are reused: ' .. w.entities[53].name)
+		w.add({ id = 14, type = 'STATION_GROUP', name = 'Default 14', position = { 3000, 0, 0 }, stations = { 24 } })
+		w.add({ id = 24, type = 'STATION', name = 'Default 14', position = { 3000, 0, 0 }, stationGroup = 14, cargo = false })
+		w.add({ id = 42, type = 'LINE', name = 'Line 2', stops = { 13, 14 } })
+		scan(script)
+		w.entities[53].line = 42
+		scan(script)
+		assert(w.entities[53].name == 'Bus 2-01', 'moved vehicle keeps its old line number: ' .. w.entities[53].name)
+		game.config._IndonesiaFever_AutoVehicleName = false
+		w.add({ id = 54, type = 'VEHICLE', name = 'Bus', line = 41 })
+		scan(script)
+		game.config._IndonesiaFever_AutoVehicleName = true
+		scan(script)
+		assert(w.entities[54].name == 'Bus', 'vehicles bought while Off are renamed later')
+		local reloaded = loadScript()
+		reloaded.load(script.save())
+		w.add({ id = 55, type = 'VEHICLE', name = 'Bus', line = 41 })
+		scan(reloaded)
+		assert(w.entities[55].name == 'Bus 1-04', 'vehicle counter survives save/load: ' .. w.entities[55].name)
+	end)
+	print = print0
+	assert(ok, err)
 end)
 
 finishChecks()

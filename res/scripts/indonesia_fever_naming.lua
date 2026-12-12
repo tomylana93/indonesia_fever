@@ -32,6 +32,7 @@ naming.DEFAULT_PATTERNS = {
 	autoname_mode_truck = "Truck",
 	autoname_mode_ship = "Ship",
 	autoname_mode_air = "Air",
+	autoname_vehicle = "%1 %2-%3",
 }
 
 -- Station kinds that switch to the industry pattern next to an industry.
@@ -158,6 +159,13 @@ function naming.lineName(patterns, mode, number, stops)
 	local label = pattern(patterns, "autoname_mode_" .. mode)
 	if not to then return naming.format(pattern(patterns, "autoname_line_single"), label, number, from) end
 	return naming.format(pattern(patterns, "autoname_line"), label, number, from, to)
+end
+
+-- Name a vehicle: mode label, line number and its two-digit number on the line.
+function naming.vehicleName(patterns, mode, lineNumber, index)
+	if not mode or not lineNumber or not index then return nil end
+	local label = pattern(patterns, "autoname_mode_" .. mode)
+	return naming.format(pattern(patterns, "autoname_vehicle"), label, lineNumber, string.format("%02d", index))
 end
 
 return naming

@@ -1,6 +1,6 @@
--- Automatic station and line names (settings auto_station_name, auto_line_name).
+-- Automatic station, line and vehicle names (settings auto_station_name, auto_line_name, auto_vehicle_name).
 -- The GUI thread resolves the localized patterns with _() and sends them here;
--- the engine thread scans station groups and lines and names new ones.
+-- the engine thread scans station groups, lines and line vehicles and names new ones.
 -- A name the player changed is never overwritten.
 local naming = require "indonesia_fever_naming"
 
@@ -12,7 +12,7 @@ local STREET_RADIUS = 40
 local MOVED = 50 * 50
 local RETRIES = 3
 
-local state = { stations = {}, lines = {}, counters = {} }
+local state = { stations = {}, lines = {}, counters = {}, vehicles = {} }
 local ticks, scanRequested = 0, true
 local warned = {}
 
@@ -228,6 +228,31 @@ local function lineCarrier(lineId)
 	end)
 end
 
+-- Vehicles of every line once per scan: line id -> { vehicle ids }.
+-- The transport vehicle system first, the vehicle entities' line as fallback.
+local function vehiclesByLine(ids)
+	local result = try("line vehicle list", function()
+		local byLine = {}
+		for _, lineId in ipairs(ids) do
+			local list = {}
+			for _, vehicle in ipairs(api.engine.system.transportVehicleSystem.getLineVehicles(lineId)) do list[#list + 1] = vehicle end
+			byLine[lineId] = list
+		end
+		return byLine
+	end)
+	if result then return result end
+	result = {}
+	for _, id in ipairs(try("getEntities VEHICLE", game.interface.getEntities, { radius = 1e100 }, { type = "VEHICLE" }) or {}) do
+		local vehicle = entity(id)
+		local lineId = vehicle and vehicle.line
+		if lineId and lineId >= 0 then
+			result[lineId] = result[lineId] or {}
+			table.insert(result[lineId], id)
+		end
+	end
+	return result
+end
+
 local function lineGroups(lineId, line)
 	local groups = try("line component", function()
 		local result = {}
@@ -236,7 +261,7 @@ local function lineGroups(lineId, line)
 		end
 		return result
 	end)
-	if groups then return groups end
+	if groups and #groups > 0 then return groups end
 	groups = {}
 	for _, stop in ipairs(line and line.stops or {}) do
 		local id = type(stop) == "table" and (stop.stationGroup or stop.id) or stop
@@ -257,9 +282,25 @@ local function groupFacts(groupId, group, groupEntry, towns)
 	return mode, info.cargo
 end
 
-local function scanLines(towns, adopt, active)
+-- All line ids: the line system first, the entity search as fallback.
+local function lineIds()
+	local ids = try("line system", function()
+		local result = {}
+		for _, id in ipairs(api.engine.system.lineSystem.getLines()) do result[#result + 1] = id end
+		return result
+	end)
+	if ids and #ids > 0 then return ids end
+	return try("getEntities LINE", game.interface.getEntities, { radius = 1e100 }, { type = "LINE" }) or {}
+end
+
+local reportedLines
+local function scanLines(towns, adopt, active, ids)
 	local seen = {}
-	for _, id in ipairs(try("getEntities LINE", game.interface.getEntities, { radius = 1e100 }, { type = "LINE" }) or {}) do
+	if active and reportedLines ~= #ids then
+		reportedLines = #ids
+		print("Indonesia Fever naming: " .. #ids .. " lines found")
+	end
+	for _, id in ipairs(ids) do
 		local key = tostring(id)
 		local line = entity(id)
 		if line then
@@ -297,6 +338,8 @@ local function scanLines(towns, adopt, active)
 					state.counters[mode] = (state.counters[mode] or 0) + 1
 					entry.mode, entry.number = mode, state.counters[mode]
 				end
+				if #stops == 0 then warn("line stops", tostring(line.name) .. " has no stops")
+				elseif not entry.mode then warn("line mode", tostring(line.name) .. " has no known carrier or station kind") end
 				local name = #stops > 0 and naming.lineName(state.patterns, entry.mode, entry.number, stops)
 				if name and name ~= line.name then
 					if name ~= entry.name then entry.tries = 0 end
@@ -311,15 +354,73 @@ local function scanLines(towns, adopt, active)
 	end
 end
 
+-- Name line vehicles "<mode> <line number>-<nn>". Numbers are not reused on a line;
+-- a vehicle moved to another line takes the next number there. Vehicles of lines
+-- without an automatic number, and vehicles without a line, keep their names.
+local function scanVehicles(adopt, active, ids)
+	local seen = {}
+	for lineId, vehicles in pairs(vehiclesByLine(ids)) do
+		local lineKey = tostring(lineId)
+		local lineEntry = state.lines[lineKey]
+		for _, id in ipairs(vehicles) do
+			local key = tostring(id)
+			local vehicle = entity(id)
+			if vehicle and not seen[key] then
+				seen[key] = true
+				local entry = state.vehicles[key]
+				if not entry then
+					entry = { line = lineKey }
+					state.vehicles[key] = entry
+					if adopt or not active then entry.locked = true end
+				end
+				if not entry.locked and entry.name then
+					if vehicle.name == entry.name then
+						entry.confirmed = true
+					elseif entry.confirmed then
+						entry.locked = true
+					else
+						entry.tries = (entry.tries or 0) + 1
+						if entry.tries > RETRIES then entry.locked = true end
+					end
+				end
+				if not entry.locked and lineEntry and lineEntry.number then
+					if entry.line ~= lineKey or not entry.index then
+						lineEntry.vehicles = (lineEntry.vehicles or 0) + 1
+						entry.line, entry.index = lineKey, lineEntry.vehicles
+					end
+					local name = naming.vehicleName(state.patterns, lineEntry.mode, lineEntry.number, entry.index)
+					if name and name ~= vehicle.name then
+						if name ~= entry.name then entry.tries = 0 end
+						entry.name, entry.confirmed = name, false
+						setName(id, name)
+					end
+				end
+			end
+		end
+	end
+	-- Forget sold vehicles (their ids are reused); keep those that only left their line.
+	for key in pairs(state.vehicles) do
+		if not seen[key] then
+			local ok, vehicle = pcall(game.interface.getEntity, tonumber(key))
+			if ok and not (vehicle and vehicle.type == "VEHICLE") then state.vehicles[key] = nil end
+		end
+	end
+end
+
 local function scan()
 	if not state.patterns then return end
 	local stationsOn, linesOn = enabled("_IndonesiaFever_AutoStationName"), enabled("_IndonesiaFever_AutoLineName")
+	local vehiclesOn = enabled("_IndonesiaFever_AutoVehicleName")
 	-- First run on a map: existing stations and lines keep their names unless rename_existing is on.
 	local adopt = not state.initialized and game.config._IndonesiaFever_AutoNameExisting ~= true
 	local towns = loadTowns()
 	scanStations(towns, adopt, stationsOn)
-	scanLines(towns, adopt, linesOn)
-	state.initialized = true
+	local ids = lineIds()
+	scanLines(towns, adopt, linesOn, ids)
+	-- Vehicle names came after station and line names, so they have their own first run.
+	local adoptVehicles = not state.vehiclesInitialized and game.config._IndonesiaFever_AutoNameExisting ~= true
+	scanVehicles(adoptVehicles, vehiclesOn, ids)
+	state.initialized, state.vehiclesInitialized = true, true
 end
 
 function data()
@@ -345,6 +446,7 @@ function data()
 			state.stations = state.stations or {}
 			state.lines = state.lines or {}
 			state.counters = state.counters or {}
+			state.vehicles = state.vehicles or {}
 		end,
 		guiInit = function()
 			game.interface.sendScriptEvent(EVENT, "patterns", naming.resolvePatterns(_))

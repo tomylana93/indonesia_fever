@@ -111,6 +111,13 @@ function data()
 					defaultIndex = 0,
 				},
 				{
+					key = "auto_vehicle_name",
+					name = _("param_auto_vehicle_name"),
+					tooltip = _("tooltip_auto_vehicle_name"),
+					values = { _("On"), _("Off") },
+					defaultIndex = 0,
+				},
+				{
 					key = "auto_name_existing",
 					name = _("param_auto_name_existing"),
 					tooltip = _("tooltip_auto_name_existing"),
@@ -167,6 +174,7 @@ function data()
 				-- Automatic names (res/config/game_script/indonesia_fever_naming.lua): index 0 = On.
 				game.config._IndonesiaFever_AutoStationName = (params.auto_station_name or 0) == 0
 				game.config._IndonesiaFever_AutoLineName = (params.auto_line_name or 0) == 0
+				game.config._IndonesiaFever_AutoVehicleName = (params.auto_vehicle_name or 0) == 0
 				game.config._IndonesiaFever_AutoNameExisting = params.auto_name_existing == 1
 
 				-- Randomize town major street directions (degrees) instead of the stock
@@ -180,6 +188,7 @@ function data()
 				game.config._IndonesiaFever_TownSpawning = 0
 				game.config._IndonesiaFever_AutoStationName = true
 				game.config._IndonesiaFever_AutoLineName = true
+				game.config._IndonesiaFever_AutoVehicleName = true
 				game.config._IndonesiaFever_AutoNameExisting = false
 			end
 
