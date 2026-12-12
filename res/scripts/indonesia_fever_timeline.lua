@@ -47,14 +47,25 @@ function timeline.install(modId)
 			end
 		end
 		-- Stock construction helpers hardcode 1875/1910; match the actual catenary settings.
+		local tramGated = false
 		for _, param in ipairs(data.params or {}) do
 			if param.key == "tramTrack" then
+				tramGated = true
 				floorYear(param, #(param.values or {}) >= 3 and tramElectric or timeline.tram)
 				if (param.yearTo or 0) > 0 then param.yearTo = tramElectric end
 			elseif param.key == "tramCatenary" then
 				floorYear(param, tramElectric)
 			elseif param.key == "catenary" and (data.type == "RAIL_DEPOT" or data.type == "RAIL_STATION") then
 				floorYear(param, railElectric)
+			end
+		end
+		-- Before the tram year no tramTrack param is offered, so params.tramTrack is nil, which the stock
+		-- street station treats as electric (cat = ""). Build those years without tram track instead.
+		local originalUpdate = data.updateFn
+		if tramGated and type(originalUpdate) == "function" then
+			data.updateFn = function(params)
+				if type(params) == "table" and params.tramTrack == nil then params.tramTrack = 0 end
+				return originalUpdate(params)
 			end
 		end
 		return data

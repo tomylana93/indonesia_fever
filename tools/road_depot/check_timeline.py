@@ -22,7 +22,7 @@ def main():
                 sources['models/' + name] = local.read_text(encoding='utf-8-sig') if local.is_file() else archive.read(name).decode('utf-8-sig')
     with ZipFile(args.game_res / 'construction/construction.zip') as archive:
         for name in archive.namelist():
-            if name.startswith('depot/') and name.endswith('.con'):
+            if name.startswith('depot/') and name.endswith('.con') or name == 'station/street/modular_terminal.con':
                 sources['construction/' + name] = archive.read(name).decode('utf-8-sig')
     run_lua('\n'.join([
         'GAME_RES = ' + json.dumps(args.game_res.resolve().as_posix()),

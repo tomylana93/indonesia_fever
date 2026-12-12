@@ -149,4 +149,20 @@ check('tram depot icon and era entrances preserve electric and horse tram lanes'
 		end
 	end
 end)
+check('street station without an offered tram track param builds without tram track', function()
+	local path = 'construction/station/street/modular_terminal.con'
+	local apply = modifiers({ vehicle_set = 1, historical_tram_electrification = 1 })
+	local con = loadSource(path)
+	local seen
+	con.updateFn = function(params) seen = params.tramTrack; return {} end
+	con = apply('loadConstruction', 'res/' .. path, con)
+	-- 1850: both stock tramTrack params are gated out (1869 and the 1899 catenary year).
+	for _, param in ipairs(con.params) do
+		if param.key == 'tramTrack' then assert(not available(param, 1850) and param.yearFrom >= 1869) end
+	end
+	con.updateFn({ year = 1850, modules = {} })
+	assert(seen == 0, 'missing tramTrack must not fall back to electric: ' .. tostring(seen))
+	con.updateFn({ year = 1900, modules = {}, tramTrack = 2 })
+	assert(seen == 2)
+end)
 finishChecks()
