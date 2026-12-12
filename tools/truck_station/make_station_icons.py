@@ -5,7 +5,7 @@ Each card is a white glyph on the station kind's colour (cargo or passenger), wi
 the kind's glyph and, for era-specific items, an era badge. Raised platforms stand on a drawn slab.
 The entrance/exit modules are drawn like the street cards: the access road in perspective with a
 direction sign.
-The hook in res/scripts/indonesia_fever_truck_station.lua points the stock modules and templates here.
+The bus and truck station hooks point the stock modules and templates to these cards.
 Glyphs come from tools/icons/ (game-icons.net, CC BY 3.0, see CREDITS.md in each folder).
 Needs Pillow, resvg-py:  python -m pip install pillow resvg-py
 """

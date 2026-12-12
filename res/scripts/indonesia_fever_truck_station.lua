@@ -187,42 +187,18 @@ end
 -- tools/roads/make_street_icons.py, the others from tools/truck_station/make_station_icons.py.
 local iconFolder = "ui/construction/station/street/indonesia_fever_"
 local moduleIcons = {}
-for _, name in ipairs({ "entrance", "exit", "entrance_exit", "cargo_platform", "passenger_platform",
-		"era_a_cargo_building_10_10", "era_a_cargo_building_20_20",
-		"era_a_passenger_building_10_10", "era_a_passenger_building_20_20",
-		"era_b_passenger_building_10_10", "era_b_passenger_building_20_20",
-		"era_c_passenger_building_10_10", "era_c_passenger_building_20_20" }) do
-	local icon = name:gsub("^cargo_platform$", "platform_cargo"):gsub("^passenger_platform$", "platform_passenger")
+for _, name in ipairs({ "entrance", "exit", "entrance_exit", "cargo_platform",
+		"era_a_cargo_building_10_10", "era_a_cargo_building_20_20" }) do
+	local icon = name == "cargo_platform" and "platform_cargo" or name
 	moduleIcons["station/street/" .. name .. ".module"] = iconFolder .. icon .. ".tga"
 end
 local templateEras = { [1850] = "era_a", [1920] = "era_b", [1980] = "era_c" }
-local templateKinds = { STREET_STATION = "passenger_", STREET_STATION_CARGO = "cargo_" }
-local firstPassengerYear = 1912
-local earlyPassengerModules = {
-	["station/street/passenger_platform.module"] = true,
-	["station/street/era_a_passenger_building_10_10.module"] = true,
-	["station/street/era_a_passenger_building_20_20.module"] = true,
-}
-
--- Older-era station buildings stay available into the modern era.
-local keepAvailable = {
-	["station/street/era_a_passenger_building_10_10.module"] = true,
-	["station/street/era_a_passenger_building_20_20.module"] = true,
-	["station/street/era_b_passenger_building_10_10.module"] = true,
-	["station/street/era_b_passenger_building_20_20.module"] = true,
-}
 
 function truckStation.adjustModule(resource, data)
 	if type(data) ~= "table" then return data end
 	local icon = moduleIcons[resource]
 	if icon and type(data.description) == "table" then
 		data.description.icon = icon
-	end
-	if keepAvailable[resource] and type(data.availability) == "table" then
-		data.availability.yearTo = 0
-	end
-	if earlyPassengerModules[resource] and type(data.availability) == "table" then
-		data.availability.yearFrom = firstPassengerYear
 	end
 	return data
 end
@@ -232,15 +208,11 @@ local groundBay = "station/street/indonesia_fever_ground_bay.module"
 function truckStation.adjust(data)
 	local earlyCargo = {}
 	for templateIndex, template in ipairs(data.constructionTemplates or {}) do
-		local kind = templateKinds[template.constructionType]
-		local era = template.availability and templateEras[template.availability.yearFrom]
-		if kind and era and template.description then
-			template.description.icon = iconFolder .. kind .. era .. ".tga"
-		end
-		if template.constructionType == "STREET_STATION" and era == "era_a" then
-			template.availability.yearFrom = firstPassengerYear
-		end
 		if template.constructionType == "STREET_STATION_CARGO" then
+			local era = templateEras[template.availability.yearFrom]
+			if era and template.description then
+				template.description.icon = iconFolder .. "cargo_" .. era .. ".tga"
+			end
 			local early = template.availability.yearFrom == 1850
 			for _, param in ipairs(template.data.params) do
 				if param.key == "platL" or param.key == "platR" then
@@ -294,14 +266,7 @@ function truckStation.adjust(data)
 		local result = originalUpdate(params)
 		local originalFinish = result.terminateConstructionHook
 		result.terminateConstructionHook = function()
-			local moduleModelCount = #result.models
 			if originalFinish then originalFinish() end
-			-- Stock appends platform decorations after the module models referenced by terminal groups.
-			for index = #result.models, moduleModelCount + 1, -1 do
-				if result.models[index].id:match("^station/road/streetstation/asset/shelter_era_a_[%w_]+%.mdl$") then
-					table.remove(result.models, index)
-				end
-			end
 			finishCargoStation(result, params)
 		end
 		return result

@@ -1,5 +1,6 @@
 local util = require "indonesia_fever_util"
 local industries = require "indonesia_fever_industries"
+local busStation = require "indonesia_fever_bus_station"
 local truckStation = require "indonesia_fever_truck_station"
 local roadDepot = require "indonesia_fever_road_depot"
 local callbacks = {}
@@ -30,28 +31,15 @@ end
 
 function callbacks.moduleCallback(fileName, data)
 	local resource = fileName:gsub("\\", "/"):gsub("^.*res/construction/", ""):gsub("^res/", ""):gsub("^construction/", "")
-	return truckStation.adjustModule(resource, data)
+	return truckStation.adjustModule(resource, busStation.adjustModule(resource, data))
 end
 
-function callbacks.busStopCallback(fileName, data)
-	local resource = fileName:gsub("\\", "/"):gsub("^.*res/models/model/", ""):gsub("^models/model/", ""):gsub("^model/", "")
-	if resource ~= "station/bus/small_old.mdl" or type(data) ~= "table" then return data end
-	for _, lod in ipairs(data.lods or {}) do
-		local children = lod.node and lod.node.children or {}
-		for index = #children, 1, -1 do
-			local mesh = children[index].mesh
-			if type(mesh) == "string" and mesh:match("^station/road/streetstation/asset/shelter_era_a_") then
-				table.remove(children, index)
-			end
-		end
-	end
-	return data
-end
+callbacks.busStopCallback = busStation.adjustStop
 
 function callbacks.constructionCallback(fileName, data)
 	local resource = fileName:gsub("\\", "/"):gsub("^res/", ""):gsub("^construction/", "")
 	if resource == "station/street/modular_terminal.con" and type(data) == "table" then
-		return truckStation.adjust(data)
+		return truckStation.adjust(busStation.adjust(data))
 	end
 	if resource == "depot/road_depot_era_a.con" and type(data) == "table" then
 		return roadDepot.adjust(data)
