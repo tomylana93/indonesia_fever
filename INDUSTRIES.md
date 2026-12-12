@@ -153,6 +153,8 @@ Kelompok quarry memakai barak layanan dan gudang rendah. Batu kapur mendapat sil
 
 Tambang batu bara memakai blok penanganan bahan dan barak servis di titik fasilitas stock. Pintu tambang dan peralatan muatan membentuk hubungan ke area produksi. Playtest memeriksa pintu tambang dan sambungan fasilitas.
 
+Kelompok farm mencakup pertanian campuran, tanaman serat dan peternakan domba. Gudang layanan dan silo dibedakan, kebun serat memakai rumpun rendah, dan domba ditempatkan pada area kandang. Model tanaman serat memakai proksi semak. Playtest memeriksa tanaman, posisi hewan dan bangunan layanan.
+
 ## Kompatibilitas dan perlindungan save
 
 - Mendukung format kendaraan lama `compartments` dan format modern `compartmentsList`, termasuk `cargoBay`, `toHide` dan kapasitas asli. Muatan campuran tetap dipertahankan. Modifikasi bersifat idempoten.

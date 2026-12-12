@@ -443,6 +443,24 @@ LAYOUTS['coal_mine'] = {
 }
 
 
+# Livestock and fibre farms have their own service buildings and crop blocks.
+FARM_ANIMALS = ('animal/cow.mdl', 'animal/cow_2.mdl', 'animal/horse.mdl', 'animal/sheep.mdl')
+LAYOUTS['farm'] = {'base': FARM, 'swap': {
+ 'industry/farm/barn_large.mdl': [('industry/forest/era_a/forest_storage_02.mdl', 0)],
+ 'industry/farm/barn_small.mdl': [('industry/forest/era_a/forest_barrack_02.mdl', 90)],
+ 'industry/farm/silo.mdl': [('asset/ground/silo_vertical_14m_01.mdl', 0)],
+}}
+LAYOUTS['flax_farm'] = {'base': FARM, 'drop': LIVESTOCK,
+ 'clear': (FIELD,),
+ 'swap': {'industry/farm/barn_large.mdl': [('industry/forest/era_a/forest_storage_02.mdl', 0)], 'industry/farm/barn_small.mdl': [('industry/saw_mill/era_a/sm_dry_house.mdl', 0)]},
+ 'rows': (rows('tree/usa/broom_snakeweed.mdl', FIELD, (4, 4), scale=(.7, .7, .7)),),
+}
+LAYOUTS['sheep_farm'] = {'base': FARM, 'drop': FARM_ANIMALS + ('industry/farm/cesspit.mdl', 'industry/farm/cow_barn_cort.mdl'),
+ 'swap': {'industry/farm/cow_barn.mdl': [('industry/forest/era_a/forest_storage_02.mdl', 0)], 'industry/farm/barn_large.mdl': [('industry/forest/era_a/forest_barrack_02.mdl', 0)], 'industry/farm/silo.mdl': [('asset/ground/silo_vertical_stilted_9m_02.mdl', 0)]},
+ 'rows': (rows('animal/sheep.mdl', (39, -28, 57, 28), (8, 10), jitter=.5),),
+}
+
+
 # --- Lua table literals (strings, numbers and nested tables only, as the game's layout export writes them) ---
 
 TOKEN = re.compile(r'\s*(?:(--[^\n]*)|("(?:[^"\\]|\\.)*")|([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)|([A-Za-z_]\w*)|(\S))', re.S)
