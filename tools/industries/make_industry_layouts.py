@@ -373,6 +373,49 @@ for smelter_name, smelter_swap in SMELTER_PROFILES.items():
 	LAYOUTS[smelter_name] = {'base': SMELTER_BASE, 'swap': smelter_swap, 'drop': SMELTER_TRACKS}
 
 
+# Refinery hall assemblies grow across four levels. Tank replacements retain the original sunken
+# tank-pad elevations and fit within the existing containment pools.
+REFINERY_BASE = 'industry/fuel_refinery.con'
+REFINERY_ERA = 'industry/fuel_refinery/era_a/'
+REFINERY_HALL = REFINERY_ERA + 'fr_building_1_docked.mdl'
+REFINERY_SERVICE = REFINERY_ERA + 'fr_building_2.mdl'
+REFINERY_STACK = REFINERY_ERA + 'fr_building_1_chimney.mdl'
+REFINERY_TANK = REFINERY_ERA + 'fr_fuel_tank_big.mdl'
+REFINERY_SMALL_TANK = REFINERY_ERA + 'fr_fuel_tanks_small.mdl'
+REFINERY_PROFILES = {
+	'fuel_refinery': {
+		REFINERY_HALL: [(MILL_STORE, 0)],
+		REFINERY_SERVICE: [('industry/coal_mine/era_a/transfer_building_small.mdl', 0)],
+		REFINERY_STACK: [('asset/industry/ind_chimney_1_full.mdl', 0)],
+	},
+	'biodiesel_refinery': {
+		REFINERY_HALL: [(FOOD_HALL, 0, 0, -6), ('asset/industry/vertical_tank_01.mdl', 0, -5, 12), ('asset/industry/vertical_tank_01.mdl', 0, 5, 12)],
+		REFINERY_SERVICE: [('industry/forest/era_a/forest_barrack_02.mdl', 0)],
+		REFINERY_SMALL_TANK: [('asset/industry/vertical_tank_01.mdl', 0, -2.6, 0), ('asset/industry/vertical_tank_01.mdl', 0, 2.6, 0)],
+		REFINERY_STACK: [('asset/industry/ind_chimney_1_reduced.mdl', 0)],
+	},
+	'bioremediation_center': {
+		REFINERY_HALL: [('industry/saw_mill/era_a/sm_second_building.mdl', 0)],
+		REFINERY_SERVICE: [('industry/forest/era_a/forest_barrack_02.mdl', 0)],
+		REFINERY_TANK: [('asset/industry/silo_spherical_01.mdl', 0)],
+		REFINERY_SMALL_TANK: [('asset/industry/vertical_tank_01.mdl', 0, -2.6, 0), ('asset/industry/vertical_tank_01.mdl', 0, 2.6, 0)],
+		REFINERY_STACK: [],
+	},
+	'incinerating_plant': {
+		REFINERY_HALL: [('industry/steel_mill/era_a/steel_mill_small_building.mdl', 0)],
+		REFINERY_SERVICE: [('industry/farm/barn_open.mdl', 0)],
+		REFINERY_TANK: [('asset/ground/silo_vertical_14m_01.mdl', 0)],
+		REFINERY_SMALL_TANK: [('asset/ground/silo_vertical_stilted_9m_02.mdl', 0, -2.6, 0), ('asset/ground/silo_vertical_stilted_9m_02.mdl', 0, 2.6, 0)],
+		REFINERY_STACK: [('asset/industry/ind_chimney_1_full.mdl', 0)],
+	},
+}
+for refinery_name, refinery_swap in REFINERY_PROFILES.items():
+	LAYOUTS[refinery_name] = {
+		'base': REFINERY_BASE, 'swap': refinery_swap,
+		'drop': (REFINERY_ERA + 'fr_building_1_front.mdl', 'asset/roof/ventbase_high.mdl'),
+	}
+
+
 # --- Lua table literals (strings, numbers and nested tables only, as the game's layout export writes them) ---
 
 TOKEN = re.compile(r'\s*(?:(--[^\n]*)|("(?:[^"\\]|\\.)*")|([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)|([A-Za-z_]\w*)|(\S))', re.S)

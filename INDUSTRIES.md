@@ -147,6 +147,8 @@ Kelompok steel_mill (Desember 2026) mencakup lima smelter dengan dua tingkat. Fa
 
 Tanah, marka dan stok visual mengikuti layout steel_mill. Model bangunan menjadi pendekatan visual tiap smelter. Playtest perlu memeriksa jarak bangunan terhadap stok kargo, arah pintu, efek asap model pengganti, akses truk dan penambahan lini produksi pada tingkat 2.
 
+Kelompok fuel_refinery (Desember 2026) mencakup kilang bahan bakar, biodiesel, pengolahan biologis dan insinerator pada empat tingkat. Hall gudang, blok proses, bangunan layanan rendah dan hall tungku membedakan setiap fasilitas. Tangki, silo dan cerobong mengikuti fungsi industrinya. Pengganti tangki mengikuti elevasi cekungan stock. Playtest perlu memeriksa kedalaman tangki dan silo serta pertumbuhan fasilitas pada semua tingkat.
+
 ## Kompatibilitas dan perlindungan save
 
 - Mendukung format kendaraan lama `compartments` dan format modern `compartmentsList`, termasuk `cargoBay`, `toHide` dan kapasitas asli. Muatan campuran tetap dipertahankan. Modifikasi bersifat idempoten.
