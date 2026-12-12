@@ -487,6 +487,17 @@ LAYOUTS['tire_factory'] = {'base': 'industry/chemical_plant.con', 'swap': {
  }, 'drop': (CHEM_ERA + 'cp_building_1_front.mdl',)}
 
 
+# Machine works retain their modular warehouse rows and use smaller service buildings.
+MACHINE_ERA = 'industry/machines_factory/era_a/'
+LAYOUTS['machines_factory'] = {'base': 'industry/machines_factory.con', 'swap': {
+ MACHINE_ERA + 'main_building.mdl': [('industry/farm/barn_small.mdl', 0)],
+ MACHINE_ERA + 'warehouse_2_left.mdl': [('industry/saw_mill/era_a/sm_second_building.mdl', 0)],
+ MACHINE_ERA + 'warehouse_2_right.mdl': [('industry/saw_mill/era_a/sm_second_building.mdl', 0)],
+ MACHINE_ERA + 'warehouse_4.mdl': [('industry/farm/barn_open.mdl', 0)],
+ MACHINE_ERA + 'warehouse_5.mdl': [('industry/farm/barn_open.mdl', 0, 0, -7), (DRY, 0, 0, 12)],
+ }, 'drop': ('asset/roof/era_b_lamp_b_01.mdl', 'asset/roof/ventilation_cube2.mdl')}
+
+
 # --- Lua table literals (strings, numbers and nested tables only, as the game's layout export writes them) ---
 
 TOKEN = re.compile(r'\s*(?:(--[^\n]*)|("(?:[^"\\]|\\.)*")|([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)|([A-Za-z_]\w*)|(\S))', re.S)
