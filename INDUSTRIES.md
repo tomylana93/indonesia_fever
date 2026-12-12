@@ -155,6 +155,8 @@ Tambang batu bara memakai blok penanganan bahan dan barak servis di titik fasili
 
 Kelompok farm mencakup pertanian campuran, tanaman serat dan peternakan domba. Gudang layanan dan silo dibedakan, kebun serat memakai rumpun rendah, dan domba ditempatkan pada area kandang. Model tanaman serat memakai proksi semak. Playtest memeriksa tanaman, posisi hewan dan bangunan layanan.
 
+Kelompok forest memakai shelter rendah, gudang terbuka dan rumah pengering di sekitar halaman kayu. Playtest memeriksa bangunan di antara tumpukan kayu dan pepohonan.
+
 ## Kompatibilitas dan perlindungan save
 
 - Mendukung format kendaraan lama `compartments` dan format modern `compartmentsList`, termasuk `cargoBay`, `toHide` dan kapasitas asli. Muatan campuran tetap dipertahankan. Modifikasi bersifat idempoten.

@@ -461,6 +461,15 @@ LAYOUTS['sheep_farm'] = {'base': FARM, 'drop': FARM_ANIMALS + ('industry/farm/ce
 }
 
 
+# Forestry camp uses low drying shelters and a service cabin around the log yard.
+FOREST_ERA = 'industry/forest/era_a/'
+LAYOUTS['forest'] = {'base': 'industry/forest.con', 'swap': {
+ FOREST_ERA + 'forest_barrack_01.mdl': [('asset/industry/wooden_shed_01.mdl', 0)],
+ FOREST_ERA + 'forest_barrack_02.mdl': [('industry/farm/barn_open.mdl', 0)],
+ FOREST_ERA + 'forest_storage_02.mdl': [('industry/saw_mill/era_a/sm_dry_house.mdl', 90)],
+}}
+
+
 # --- Lua table literals (strings, numbers and nested tables only, as the game's layout export writes them) ---
 
 TOKEN = re.compile(r'\s*(?:(--[^\n]*)|("(?:[^"\\]|\\.)*")|([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)|([A-Za-z_]\w*)|(\S))', re.S)
