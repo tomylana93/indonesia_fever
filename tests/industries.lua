@@ -143,7 +143,7 @@ check('truck station hook keeps stock platforms, swaps access roads and adds a g
 		end
 		local modules, ids = {}, {}
 		for slotId, file in pairs(layout) do
-			if platform and file == 'station/street/cargo_platform.module' then file = platform end
+			if platform and (file == 'station/street/cargo_platform.module' or file == groundBay) then file = platform end
 			modules[slotId] = loadStock(file)
 			ids[#ids + 1] = slotId
 		end
@@ -241,18 +241,42 @@ check('truck station hook keeps stock platforms, swaps access roads and adds a g
 		for _, layout in ipairs({ { 0, 2 }, { 2, 0 }, { 1, 1 }, { 3, 3 } }) do
 			local label = era[3] .. ' L' .. layout[1] .. ' R' .. layout[2]
 			local options = { indonesiaFeverAccessRoad = 0 }
-			-- Stock platforms: model list unchanged; outer slots stay free for cargo buildings.
-			local result = build(con, era[2], layout[1], layout[2], 1, era[1], options)
-			local reference = build(base, era[2], layout[1], layout[2], 1, era[1], options)
-			assert(#result.models == #reference.models, label .. ' model count')
-			for i, model in ipairs(reference.models) do assert(result.models[i].id == model.id, label .. ' model ' .. i) end
+			-- Era A starts with ground bays; later eras keep the stock platforms.
+			local defaults = con.createTemplateFn({ platL = layout[1], platR = layout[2], length = 1, length2 = 1, year = era[1], templateIndex = era[2] })
+			for _, file in pairs(defaults) do
+				assert(file ~= (era[3] == 'era_a' and 'station/street/cargo_platform.module' or groundBay), label .. ' default ' .. file)
+			end
+			-- Stock platforms: model list unchanged apart from Era A lamps; outer slots stay free for cargo buildings.
+			local platform = 'station/street/cargo_platform.module'
+			local result = build(con, era[2], layout[1], layout[2], 1, era[1], options, platform)
+			local expected = {}
+			for _, model in ipairs(build(base, era[2], layout[1], layout[2], 1, era[1], options, platform).models) do
+				if not (era[3] == 'era_a' and model.id == lamp) then
+					-- The raised walkway becomes its flat copy in place.
+					expected[#expected + 1] = model.id:gsub('^station/road/streetstation/pedestrian_(era_%a)/', 'station/road/indonesia_fever_walkway/%1/')
+				end
+			end
+			assert(#result.models == #expected, label .. ' model count')
+			local walkways = 0
+			for i, id in ipairs(expected) do
+				assert(result.models[i].id == id, label .. ' model ' .. i)
+				if id:find('indonesia_fever_walkway/', 1, true) then
+					walkways = walkways + 1
+					local data = readData('res/models/model/' .. id)
+					assert(not data.lods[1].node.children, id .. ' keeps a mesh')
+					for _, lanes in ipairs(data.metadata.transportNetworkProvider.laneLists) do
+						for _, node in ipairs(lanes.nodes) do assert(math.abs(node[1][3]) < 1e-6, id .. ' lane above ground') end
+					end
+				end
+			end
+			assert(walkways > 0, label .. ' has no walkway')
 			for _, key in ipairs(fills(result)) do
 				assert(key == (era[3] == 'era_a' and 'indonesia_fever_truck_yard.gtex.lua' or 'industry_floor_high_priority.gtex.lua'), label .. ' ' .. key)
 			end
 
 			-- Ground bays: terminals on ground-level lanes, no raised platform, lamps on the ground.
 			local bay = build(con, era[2], layout[1], layout[2], 1, era[1], options, groundBay)
-			local segments = (layout[1] + layout[2]) * 2
+			local segments = era[3] == 'era_a' and 0 or (layout[1] + layout[2]) * 2
 			local nodes, cargoNodes, lamps = {}, {}, 0
 			for index, model in ipairs(bay.models) do
 				assert(not model.id:find('cargo_pltfrm', 1, true), label .. ' raised platform ' .. model.id)
@@ -296,21 +320,30 @@ check('truck station hook keeps stock platforms, swaps access roads and adds a g
 	-- Stations without the option (built before it existed) and passenger stations keep the stock result.
 	for _, street in ipairs(streets(build(con, 4, 1, 1, 1, 1950, {}))) do assert(street:find('/entrance_', 1, true)) end
 	local passenger = build(con, 0, 1, 1, 1, 1900, { indonesiaFeverAccessRoad = 0 })
+	for _, result in ipairs({ passenger, build(con, 4, 1, 1, 1, 1950, {}) }) do
+		for _, model in ipairs(result.models) do assert(not model.id:find('indonesia_fever_walkway', 1, true), model.id) end
+	end
 	for _, street in ipairs(streets(passenger)) do assert(street:find('/entrance_', 1, true)) end
 	for _, key in ipairs(fills(passenger)) do assert(key == 'industry_floor_high_priority.gtex.lua') end
 
-	-- Stock access modules take the street-card icons; other modules keep theirs.
-	for _, name in ipairs({ 'entrance', 'exit', 'entrance_exit' }) do
-		local module = util.copy(loadStock('station/street/' .. name .. '.module'))
-		local icon = 'ui/construction/station/street/indonesia_fever_' .. name .. '.tga'
-		assert(cb.moduleCallback('res/construction/station/street/' .. name .. '.module', module).description.icon == icon, name)
+	-- Every stock street-station module, the ground bay and every station template use the mod's card icons.
+	local function hasIcon(icon, label)
+		assert(icon:find('^ui/construction/station/street/indonesia_fever_'), label .. ' ' .. icon)
 		for _, suffix in ipairs({ '.tga', '@2x.tga' }) do
-			assert(io.open('res/textures/' .. icon:gsub('%.tga$', suffix)), icon .. suffix)
+			local file = io.open('res/textures/' .. icon:gsub('%.tga$', suffix))
+			assert(file, icon .. suffix)
+			file:close()
 		end
 	end
-	local platform = util.copy(loadStock('station/street/cargo_platform.module'))
-	local icon = platform.description.icon
-	assert(cb.moduleCallback('res/construction/station/street/cargo_platform.module', platform).description.icon == icon)
+	for name in pairs(VANILLA_STREET_STATION) do
+		if name:match('%.module$') then
+			local module = cb.moduleCallback('res/construction/' .. name, util.copy(loadStock(name)))
+			assert((module.availability.yearTo or 0) == 0, name .. ' expires')
+			hasIcon(module.description.icon, name)
+		end
+	end
+	hasIcon(bayData.description.icon, groundBay)
+	for index, template in ipairs(con.constructionTemplates) do hasIcon(template.description.icon, 'template ' .. index) end
 end)
 check('foreign industry is unchanged', function()
 	local con = { type = 'INDUSTRY', updateFn = function() return { rule = { capacity = 100 } } end }
