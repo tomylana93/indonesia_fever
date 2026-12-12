@@ -416,6 +416,18 @@ for refinery_name, refinery_swap in REFINERY_PROFILES.items():
 	}
 
 
+# Quarry processing pads use service sheds and material handling equipment.
+QUARRY_ERA = 'industry/quarry/era_a/'
+QUARRY_PROFILES = {
+ 'quarry': {'building_1': [('industry/forest/era_a/forest_barrack_01.mdl', 0)], 'building_2': [('industry/forest/era_a/forest_storage_01.mdl', 0)]},
+ 'limestone_quarry': {'building_1': [('industry/forest/era_a/forest_barrack_01.mdl', 0)], 'building_2': [('asset/ground/silo_vertical_14m_01.mdl', 0)]},
+ 'clay_pit': {'building_1': [('industry/forest/era_a/forest_storage_01.mdl', 0)], 'building_2': [('asset/industry/wooden_shed_01.mdl', 0)], 'stone_crusher_3': [('asset/ground/heap_small.mdl', 0)]},
+ 'sand_pit': {'building_1': [('industry/forest/era_a/forest_barrack_01.mdl', 0)], 'building_2': [('asset/industry/wooden_shed_01.mdl', 0)], 'stone_crusher_3': [('asset/ground/silo_vertical_stilted_9m_02.mdl', 0)]},
+}
+for quarry_name, parts in QUARRY_PROFILES.items():
+ LAYOUTS[quarry_name] = {'base': 'industry/quarry.con', 'swap': {QUARRY_ERA + part + '.mdl': value for part, value in parts.items()}}
+
+
 # --- Lua table literals (strings, numbers and nested tables only, as the game's layout export writes them) ---
 
 TOKEN = re.compile(r'\s*(?:(--[^\n]*)|("(?:[^"\\]|\\.)*")|([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)|([A-Za-z_]\w*)|(\S))', re.S)

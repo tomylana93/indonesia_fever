@@ -149,6 +149,8 @@ Tanah, marka dan stok visual mengikuti layout steel_mill. Model bangunan menjadi
 
 Kelompok fuel_refinery (Desember 2026) mencakup kilang bahan bakar, biodiesel, pengolahan biologis dan insinerator pada empat tingkat. Hall gudang, blok proses, bangunan layanan rendah dan hall tungku membedakan setiap fasilitas. Tangki, silo dan cerobong mengikuti fungsi industrinya. Pengganti tangki mengikuti elevasi cekungan stock. Playtest perlu memeriksa kedalaman tangki dan silo serta pertumbuhan fasilitas pada semua tingkat.
 
+Kelompok quarry memakai barak layanan dan gudang rendah. Batu kapur mendapat silo, tanah liat mendapat tumpukan bahan, dan pasir mendapat silo bertiang. Keempat fasilitas mempunyai satu tingkat. Playtest memeriksa pertemuan fasilitas dengan ramp dan permukaan galian.
+
 ## Kompatibilitas dan perlindungan save
 
 - Mendukung format kendaraan lama `compartments` dan format modern `compartmentsList`, termasuk `cargoBay`, `toHide` dan kapasitas asli. Muatan campuran tetap dipertahankan. Modifikasi bersifat idempoten.
