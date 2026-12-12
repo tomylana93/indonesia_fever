@@ -498,6 +498,21 @@ LAYOUTS['machines_factory'] = {'base': 'industry/machines_factory.con', 'swap': 
  }, 'drop': ('asset/roof/era_b_lamp_b_01.mdl', 'asset/roof/ventilation_cube2.mdl')}
 
 
+# Oil processing units become two parallel process rows, while nylon uses low polymer halls.
+OIL_ERA = 'industry/oil_refinery/era_a/'
+LAYOUTS['oil_refinery'] = {'base': 'industry/oil_refinery.con', 'swap': {
+ OIL_ERA + 'oil_refinery_main_building.mdl': [('industry/saw_mill/era_a/sm_second_building.mdl', 0)],
+ OIL_ERA + 'oil_refinery_unit_lvl1.mdl': [(FOOD_HALL, 0, -12, 0), (FOOD_HALL, 0, 12, 0)],
+ OIL_ERA + 'oil_refinery_unit_lvl2.mdl': [(MILL_STORE, 90, -8, 0), ('asset/ground/silo_vertical_14m_01.mdl', 0, 18, 0)],
+ }, 'drop': (OIL_ERA + 'oil_refinery_unit_merge_lvl1.mdl', OIL_ERA + 'oil_refinery_unit_merge_lvl2.mdl')}
+LAYOUTS['nylon_factory'] = {'base': 'industry/oil_refinery.con', 'swap': {
+ OIL_ERA + 'oil_refinery_main_building.mdl': [('industry/saw_mill/era_a/sm_dry_house.mdl', 0)],
+ OIL_ERA + 'oil_refinery_unit_lvl1.mdl': [(MILL_STORE, 90, -8, 0), (DRY, 90, 16, 0)],
+ OIL_ERA + 'oil_refinery_unit_lvl2.mdl': [(FOOD_STORE, 90, -10, 0), (DRY, 90, 14, 0)],
+ OIL_ERA + 'oil_refinery_tank.mdl': [('asset/industry/vertical_tank_01.mdl', 0)],
+ }, 'drop': (OIL_ERA + 'oil_refinery_unit_merge_lvl1.mdl', OIL_ERA + 'oil_refinery_unit_merge_lvl2.mdl')}
+
+
 # --- Lua table literals (strings, numbers and nested tables only, as the game's layout export writes them) ---
 
 TOKEN = re.compile(r'\s*(?:(--[^\n]*)|("(?:[^"\\]|\\.)*")|([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)|([A-Za-z_]\w*)|(\S))', re.S)

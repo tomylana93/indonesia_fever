@@ -161,6 +161,8 @@ Kelompok chemical_plant memakai hall gudang untuk taman industri kimia dan hall 
 
 Kelompok machines_factory memakai kantor layanan kecil, gudang terbuka dan hall pengering sebagai pendekatan bangunan perakitan. Baris gudang modular mengikuti perkembangan empat tingkat. Playtest memeriksa sambungan gudang modular dan akses halaman.
 
+Kelompok oil_refinery memakai dua baris blok proses untuk pengolahan minyak dan hall polimer rendah untuk nilon. Keduanya tumbuh pada dua tingkat. Playtest memeriksa sambungan pipa dan pulau proses setelah penggantian unit.
+
 ## Kompatibilitas dan perlindungan save
 
 - Mendukung format kendaraan lama `compartments` dan format modern `compartmentsList`, termasuk `cargoBay`, `toHide` dan kapasitas asli. Muatan campuran tetap dipertahankan. Modifikasi bersifat idempoten.
