@@ -93,6 +93,73 @@ LAYOUTS = {
 }
 
 
+# Stock goods factory lot: 126 x 154 m, access street along x = 64.5, four levels. Buildings stand on three slots:
+# A south of the yard (0, -58), B east of it (35, 0, long along y), corners (40, 56), (-51, 56) and (40, -64).
+# Each theme swaps the stock halls for other stock industries' buildings of a similar footprint; boxes in the
+# yard follow the product. Stock lanes, fences and markings stay, so cargo piles and access are unchanged.
+GF = 'industry/goods_factory.con'
+GF_ERA = 'industry/goods_factory/era_a/'
+MB0, MB1, MB2 = (GF_ERA + f'main_building_{i}.mdl' for i in range(3))   # 28 x 20, 51 x 20, 73 x 20 m
+SB1, SB2 = GF_ERA + 'side_building_1.mdl', GF_ERA + 'side_building_2.mdl'  # 28 x 28 m
+BOXES = ('asset/industry/wooden_box_02.mdl', 'asset/industry/wooden_box_04.mdl')
+FP, MF, SM, CP = 'industry/food_processing_plant/', 'industry/machines_factory/era_a/', 'industry/steel_mill/', 'industry/chemical_plant/era_a/'
+FACTORY_THEMES = {
+	# Brick food and consumer works with the food plant's halls.
+	'food': {MB0: (FP + 'main_building_small.mdl', 0), MB1: (FP + 'main_building_big.mdl', 90), MB2: (FP + 'side_building_big.mdl', 0),
+		SB1: (FP + 'side_building_small.mdl', 0), SB2: (FP + 'side_building_small.mdl', 0)},
+	# Mill sheds: the machine works' office block and long brick warehouses.
+	'mill': {MB0: (MF + 'main_building.mdl', 0), MB1: [(MF + 'warehouse_4.mdl', 90, -9, 0), (MF + 'warehouse_2_left.mdl', 0, 16, 0)],
+		MB2: [(MF + 'warehouse_5.mdl', 90, -16, 0), (MF + 'warehouse_4.mdl', 90, 20, 0)],
+		SB1: (MF + 'warehouse_2_right.mdl', 0), SB2: (MF + 'warehouse_2_left.mdl', 0)},
+	# Heavy assembly: steel mill halls.
+	'heavy': {MB0: (SM + 'building_small.mdl', 0), MB1: (SM + 'building_big.mdl', 90),
+		MB2: [(SM + 'building_big.mdl', 90, -12, 0), (SM + 'building_small.mdl', 0, 25, 0)],
+		SB1: ('industry/saw_mill/side_building.mdl', 0), SB2: ('industry/saw_mill/side_building.mdl', 0)},
+	# Clean modern works: the chemical plant's concrete blocks without chimneys.
+	'modern': {MB0: (CP + 'cp_building_1_plain.mdl', 0), MB1: [(CP + 'cp_building_1_docked.mdl', 90, -6, 0), (CP + 'cp_building_2.mdl', 0, 19, 0)],
+		MB2: [(CP + 'cp_building_1_docked.mdl', 90, -16, 0), (CP + 'cp_building_2.mdl', 0, 13, 0), (CP + 'cp_building_1_plain.mdl', 0, 31, 0)],
+		SB1: ('industry/oil_refinery/side_building.mdl', 0), SB2: ('industry/oil_refinery/side_building.mdl', 0)},
+	# Export warehouses: long low storage sheds and an office.
+	'warehouse': {MB0: ('industry/oil_refinery/main_building.mdl', 0), MB1: [(CP + 'cp_building_2.mdl', 90, -11, 0), (CP + 'cp_building_2.mdl', 90, 20, 0)],
+		MB2: [(CP + 'cp_building_2.mdl', 90, -22, 0), (CP + 'cp_building_2.mdl', 90, 8, 0), (CP + 'cp_building_2.mdl', 90, 38, 0)],
+		SB1: ('industry/forest/era_a/forest_storage_02.mdl', 90), SB2: ('industry/forest/era_a/forest_storage_02.mdl', 90)},
+}
+
+
+def factory(theme, box=None, add=()):
+	"""Goods factory recipe: a building theme, the model the yard boxes become, and extra models (x, y, yaw, levels)."""
+	swap = dict(FACTORY_THEMES[theme])
+	if box:
+		swap.update({b: box for b in BOXES})
+	return {'base': GF, 'swap': swap, 'add': add}
+
+
+SILOS = tuple(('asset/ground/silo_vertical_10m_01.mdl', -22 + 6 * i, 64, 0, (2, 3, 4)) for i in range(3))
+TANKS = tuple(('asset/industry/vertical_tank_01.mdl', -22 + 5 * i, 64, 0, (2, 3, 4)) for i in range(3))
+CHIMNEY = (('asset/industry/ind_chimney_1_full.mdl', 14, 50, 0, (2, 3, 4)),)
+CONTAINERS = tuple(('asset/ground/container_generic.mdl', -22, 59 + 3 * i, 0, (2, 3, 4)) for i in range(4))
+LAYOUTS.update({
+	'early_goods_factory': factory('food', 'asset/ground/barrel_wood.mdl'),
+	'goods_factory': factory('food', add=SILOS),
+	'canning_factory': factory('food', 'asset/ground/barrel_steel.mdl', TANKS),
+	'kretek_factory': factory('food', 'asset/industry/wooden_box_03.mdl', CHIMNEY),
+	'textile_mill': factory('mill', 'asset/industry/wooden_box_03.mdl', CHIMNEY),
+	'modern_textile_mill': factory('mill', 'asset/industry/cardboard_box_02.mdl'),
+	'chemical_plant': factory('mill', 'asset/ground/barrel_steel.mdl', TANKS),
+	'modern_industry_park': factory('heavy', 'asset/ground/container_small_steel.mdl', TANKS),
+	'car_factory': factory('heavy', 'asset/ground/container_small_steel.mdl', CHIMNEY),
+	'appliances_factory': factory('heavy', 'asset/industry/cardboard_box_02.mdl'),
+	'electronics_factory': factory('modern', 'asset/industry/cardboard_box_01.mdl'),
+	'computer_assembler': factory('modern', 'asset/industry/cardboard_box_02.mdl'),
+	'devices_factory': factory('modern', 'asset/industry/cardboard_box_01.mdl', TANKS),
+	'multimedia_factory': factory('modern', 'asset/industry/cardboard_box_02.mdl', SILOS),
+	'it_center': factory('modern', 'asset/industry/cardboard_box_01.mdl', CONTAINERS),
+	'modern_commercial_center': factory('modern', 'asset/industry/cardboard_box_02.mdl', CONTAINERS),
+	'commodity_export': factory('warehouse', 'asset/ground/container_wood.mdl'),
+	'export_building': factory('warehouse', 'asset/ground/container_small_steel.mdl', CONTAINERS),
+	'cotton_emperium': factory('warehouse', 'asset/industry/wooden_box_03.mdl', CONTAINERS),
+})
+
 # --- Lua table literals (strings, numbers and nested tables only, as the game's layout export writes them) ---
 
 TOKEN = re.compile(r'\s*(?:(--[^\n]*)|("(?:[^"\\]|\\.)*")|([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)|([A-Za-z_]\w*)|(\S))', re.S)
@@ -208,36 +275,62 @@ def grid(spec, rng):
 			yield transform(x0 + ox + i * dx + j1, y + j2, yaw, tuple(s * size for s in spec['scale']))
 
 
+def multiply(a, b):
+	"""Product of two column-major 4x4 transforms."""
+	return [sum(a[k * 4 + row] * b[col * 4 + k] for k in range(4)) for col in range(4) for row in range(4)]
+
+
+def centre(model):
+	(x0, y0, _), (x1, y1, _) = bounding_box(model) or ((0, 0, 0), (0, 0, 0))
+	return (x0 + x1) / 2, (y0 + y1) / 2
+
+
+def replace(m, old, new):
+	"""Yield (model, transform) for a swapped model. A plain name keeps the old origin. A part (name, yaw[, dx, dy]),
+	or a list of parts, puts each part's footprint centre on the old model's, shifted dx/dy along the old model's
+	own axes and turned by yaw degrees, so buildings with other origins and sizes line up."""
+	if isinstance(new, str):
+		yield new, m
+		return
+	ox, oy = centre(old)
+	for model, yaw, *shift in ([new] if isinstance(new[0], str) else new):
+		dx, dy = shift or (0, 0)
+		nx, ny = centre(model)
+		yield model, multiply(multiply(m, transform(ox + dx, oy + dy, yaw)), transform(-nx, -ny))
+
+
 def build(name, recipe, stock):
-	"""Apply a recipe to a stock layout and return the new generated data."""
+	"""Apply a recipe to every level of a stock layout and return the new generated data."""
 	data = parse(stock)
-	level = data['level1']
 	rng = random.Random(name)
 	clear = recipe.get('clear', ())
 	swap = recipe.get('swap', {})
 	keep = lambda m: not any(inside(r, m[12], m[13]) for r in clear)
-	models = {}
-	for model, items in level['models'].items():
-		if model in recipe.get('drop', ()):
-			continue
-		items = [m for m in items if keep(m)]
-		if items:
-			models.setdefault(swap.get(model, model), []).extend(items)
-	level['groups'] = {g: kept for g, items in level.get('groups', {}).items() if (kept := [m for m in items if keep(m)])}
-	for spec in recipe.get('rows', ()):
-		models.setdefault(spec['model'], []).extend(grid(spec, rng))
-	for model, x, y, yaw in recipe.get('add', ()):
-		models.setdefault(model, []).append(transform(x, y, yaw))
-	if recipe.get('mirror'):
-		models = {model: [mirror(m) for m in items] for model, items in models.items()}
-		level['groups'] = {g: [mirror(m) for m in items] for g, items in level['groups'].items()}
-	level['models'] = models
-	if not level['groups']:
-		del level['groups']
+	for key in sorted(k for k in data if k.startswith('level')):
+		level, number = data[key], int(key[5:])
+		models = {}
+		for model, items in level.get('models', {}).items():
+			if model in recipe.get('drop', ()):
+				continue
+			for m in filter(keep, items):
+				for new, t in replace(m, model, swap.get(model, model)):
+					models.setdefault(new, []).append(t)
+		level['groups'] = {g: kept for g, items in level.get('groups', {}).items() if (kept := [m for m in items if keep(m)])}
+		for spec in recipe.get('rows', ()):
+			models.setdefault(spec['model'], []).extend(grid(spec, rng))
+		for model, x, y, yaw, *levels in recipe.get('add', ()):
+			if not levels or number in levels[0]:
+				models.setdefault(model, []).append(transform(x, y, yaw))
+		if recipe.get('mirror'):
+			models = {model: [mirror(m) for m in items] for model, items in models.items()}
+			level['groups'] = {g: [mirror(m) for m in items] for g, items in level['groups'].items()}
+		level['models'] = models
+		if not level['groups']:
+			del level['groups']
 	return data
 
 
-def render(data, out):
+def render(data, out, level='level1'):
 	"""Draw the lot, street, kept and added model footprints from their stock bounding boxes."""
 	import colorsys
 	import hashlib
@@ -251,18 +344,19 @@ def render(data, out):
 		draw.polygon([point(p[0], p[1]) for p in face], fill=(215, 205, 180))
 	for street in curves.get('street', []):
 		draw.line([point(*street[0][:2]), point(*street[-1][:2])], fill=(90, 90, 90), width=6 * scale)
-	items = [(model, m) for part in ('static', 'level1') for model, ms in data[part].get('models', {}).items() for m in ms]
+	items = [(model, m) for part in ('static', level) for model, ms in data[part].get('models', {}).items() for m in ms]
 	boxes = {model: bounding_box(model) for model, _ in items}
 	items.sort(key=lambda item: boxes[item[0]][1][2] if boxes[item[0]] else 0)
 	for model, m in items:
-		if not boxes[model]:
+		if not boxes[model] or model == 'industry/lane.mdl':
 			continue
 		(x0, y0, _), (x1, y1, _) = boxes[model]
 		hue = int(hashlib.md5(model.encode()).hexdigest()[:4], 16) / 65535
 		colour = (40, 130, 40) if model.startswith('tree/') else tuple(int(c * 255) for c in colorsys.hsv_to_rgb(hue, .55, .8))
 		corners = [point(m[12] + bx * m[0] + by * m[4], m[13] + bx * m[1] + by * m[5]) for bx, by in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
-		draw.polygon(corners, fill=colour, outline=(30, 30, 30))
-	for part in ('static', 'level1'):
+		flat = boxes[model][1][2] < .5  # ground markings and pools: outline only
+		draw.polygon(corners, fill=None if flat else colour, outline=colour if flat else (30, 30, 30))
+	for part in ('static', level):
 		for items in data[part].get('groups', {}).values():
 			for m in items:
 				draw.ellipse([point(m[12] - 2, m[13] + 2), point(m[12] + 2, m[13] - 2)], fill=(60, 140, 60))
@@ -294,6 +388,7 @@ def main():
 	if not archive.is_file():
 		parser.error('--game-res must contain construction/construction.zip')
 	stale = []
+	MODELS = ZipFile(args.game_res / 'models/model.zip')
 	with ZipFile(archive) as constructions:
 		for name, recipe in LAYOUTS.items():
 			stock = GENERATED.search(constructions.read(recipe['base']).decode().replace('\r\n', '\n')).group(1)
@@ -308,10 +403,9 @@ def main():
 				if not args.check:
 					path.write_text(updated, encoding='utf8', newline='\n')
 			if args.plan:
-				if MODELS is None:
-					MODELS = ZipFile(args.game_res / 'models/model.zip')
 				args.plan.mkdir(parents=True, exist_ok=True)
-				render(data, args.plan / f'{name}.png')
+				for level in sorted(k for k in data if k.startswith('level')):
+					render(data, args.plan / (f'{name}.png' if level == 'level1' and 'level2' not in data else f'{name}_{level}.png'), level)
 	if args.check and stale:
 		raise SystemExit('Out of date (run tools/industries/make_industry_layouts.py): ' + ', '.join(stale))
 	print(('Out of date: ' if args.check else 'Updated: ') + (', '.join(stale) or 'none'))

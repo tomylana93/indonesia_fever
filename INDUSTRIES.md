@@ -72,7 +72,7 @@ Penyederhanaan penting: perkebunan sawit digabung dengan pengolahan awal CPO; FO
 
 Layout di blok `--Begin Generated` berasal dari `tools/industries/make_industry_layouts.py`. Generator membaca layout stock dari `construction/construction.zip`, lalu menerapkan resep per industri: buang atau tukar model, kosongkan area, tambah baris tanaman dan model tunggal, lalu cerminkan dekorasi bila perlu. Bagian `static` (lane, stock lane, jalan akses, collider, ground face, mesh terrain) tetap stock, jadi truk, kargo dan penempatan sama seperti industri dasarnya. Untuk industri yang terdaftar di `LAYOUTS`, ubah resepnya lalu jalankan ulang generator; jangan edit blok itu langsung. `check_industries.py` gagal kalau blok tidak sama dengan resep. `--plan DIR` menggambar denah PNG per layout.
 
-Pilot (Desember 2026): enam perkebunan di atas lot farm stock (160 × 120 m). Kandang sapi, pagar, cesspit, pohon apel, kotak surat AS dan hewan dibuang; separuh timur lot menjadi kebun.
+Perkebunan (Desember 2026): enam perkebunan di atas lot farm stock (160 × 120 m). Kandang sapi, pagar, cesspit, pohon apel, kotak surat AS dan hewan dibuang; separuh timur lot menjadi kebun.
 
 | Industri | Isi kebun | Kompleks | Cermin |
 | --- | --- | --- | --- |
@@ -83,7 +83,19 @@ Pilot (Desember 2026): enam perkebunan di atas lot farm stock (160 × 120 m). Ka
 | Tembakau | `banana_plant` kecil di selatan, deretan lumbung pengering di utara | muatan tembakau | tidak |
 | Pertanian padi | rumpun rendah `azalea` dengan kelapa di pematang | jerami, lumbung dan silo tetap | ya |
 
-Tanaman memakai model pohon game (tropis dan `usa`) sebagai proksi, bukan model tanaman khusus. Kelompok industri lain masih memakai salinan layout stock sampai kelompok itu ditambahkan ke `LAYOUTS`. Perlu dicek di game: tinggi dan skala tanaman, jarak tanaman dengan bangunan, truk masuk/keluar, performa dengan 300–400 model per lot, dan apakah perkebunan di save lama ikut berganti layout setelah dimuat ulang.
+Tanaman memakai model pohon game (tropis dan `usa`) sebagai proksi, bukan model tanaman khusus.
+
+Kelompok goods_factory (Desember 2026): 19 industri di atas lot goods_factory stock (126 × 154 m, empat tingkat). Hall stock di tiga slot (selatan halaman, timur halaman memanjang, dan sudut) ditukar dengan bangunan stock industri lain yang tapaknya mirip; pusat tapak disejajarkan otomatis, bangunan panjang bisa disusun dari beberapa bangunan. Stock lane, pagar, marka dan lane tetap stock, jadi jumlah dan posisi tumpukan kargo tidak berubah. Peti di halaman diganti sesuai produk, dan beberapa industri mendapat aksen mulai tingkat 2 (silo, tangki, cerobong atau kontainer). Layout tidak dicerminkan karena marka dan dok bangunan tidak bisa dicerminkan dengan benar.
+
+| Tema | Bangunan | Industri |
+| --- | --- | --- |
+| Pangan/konsumsi | hall pabrik pengolahan pangan | barang awal, barang komersial, pengalengan, kretek |
+| Pabrik tenun | kantor pabrik mesin dan gudang bata panjang | tekstil, tekstil modern, barang industri |
+| Perakitan berat | hall pabrik baja | taman industri modern, mobil, peralatan rumah tangga |
+| Modern | blok beton pabrik kimia tanpa cerobong | elektronik, komputer, perangkat, multimedia, pusat TI, pusat komersial modern |
+| Gudang ekspor | gudang rendah memanjang dan kantor | ekspor hasil bumi, gedung ekspor, cotton emporium |
+
+Industri dalam satu tema memakai bangunan yang sama dan hanya berbeda di peti dan aksen. Kelompok industri lain masih memakai salinan layout stock sampai kelompok itu ditambahkan ke `LAYOUTS`. Perlu dicek di game untuk goods_factory: dok dan pintu bangunan pengganti menghadap ke halaman atau tidak, bangunan tidak menutupi tumpukan kargo atau lane, serta tampilan tiap tingkat saat naik level. Perlu dicek di game: tinggi dan skala tanaman, jarak tanaman dengan bangunan, truk masuk/keluar, performa dengan 300–400 model per lot, dan apakah perkebunan di save lama ikut berganti layout setelah dimuat ulang.
 
 ## Kompatibilitas dan perlindungan save
 
