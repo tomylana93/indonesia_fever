@@ -52,8 +52,8 @@ Stock models, meshes, materials, and some construction/texture resources are pac
 
 ## Validation
 
-- Tools and tests are grouped by feature: `tools/industries/`, `tools/roads/`, `tools/truck_station/` (each with its checker and generators; `tools/icons/` holds the shared glyphs), and `tests/industries.lua`, `tests/roads.lua`, `tests/truck_station.lua` on the shared harness `tests/lib.lua`.
-- Run `python3 tools/industries/check_industries.py` for industry, cargo, asset, recipe, localization, vehicle, and script-state checks, `python3 tools/roads/check_roads.py` for streets and road resources, and `python3 tools/truck_station/check_truck_station.py` for the truck station hook. They use the verified Steam snap game-resource path by default.
+- Tools and tests are grouped by feature: `tools/industries/`, `tools/roads/`, `tools/truck_station/`, `tools/road_depot/` (each with its checker and generators; `tools/icons/` holds the shared glyphs), and `tests/industries.lua`, `tests/roads.lua`, `tests/truck_station.lua`, `tests/road_depot.lua` on the shared harness `tests/lib.lua`.
+- Run `python3 tools/industries/check_industries.py` for industry, cargo, asset, recipe, localization, vehicle, and script-state checks, `python3 tools/roads/check_roads.py` for streets and road resources, and `python3 tools/truck_station/check_truck_station.py` for the truck station hook, and `python3 tools/road_depot/check_road_depot.py` for the road depot hook. They use the verified Steam snap game-resource path by default.
 - For another installation, pass `--game-res '/absolute/path/Transport Fever 2/res'`. The runner needs Python 3 and a Lua 5.3/5.4 shared library.
 - These are offline checks against installed game resources, not native-engine acceptance. No separate build, lint, or formatter is configured.
 - Validate changes by loading the mod in Transport Fever 2 and smoke-testing the affected feature.
@@ -87,3 +87,11 @@ Stock models, meshes, materials, and some construction/texture resources are pac
 - Stock street-station modules get the mod's card icons through `callbacks.moduleCallback` (`loadModule`), and the station templates through the construction hook: `tools/roads/make_street_icons.py` draws the entrance/exit cards, `tools/truck_station/make_station_icons.py` the platform, ground bay, building and template cards.
 - The same `loadModule` callback clears `yearTo` on the Era A/B passenger building modules, so every stock street-station module stays available into the modern era.
 - `tools/truck_station/check_truck_station.py` runs `tests/truck_station.lua` on the stock terminal and modules from `construction.zip`, including cargo-lane continuity of ground bays. In-game still required: trucks use every access option in each era, cargo reaches ground bays, and the new icons show in the build and module menus.
+
+## Road Depot Hook
+
+- [indonesia_fever_road_depot.lua](res/scripts/indonesia_fever_road_depot.lua) wraps the stock `depot/road_depot_era_a.con` instead of copying it, so the build menu has one road depot. It replaced the former era A/B/C copies in `res/construction/depot/` (December 2026). Saves that contain the removed `road_depot_era_b.con` or `road_depot_era_c.con` depots need those depots rebuilt.
+- The build year (`params.year`) picks the era: A before 1945, B before 1990, C after that. The era picks the entrance street (`street_depot/entrance_{old,mid,new}.lua`) and swaps the stock yard models in place: A has wooden barrels and no pallets or pallet jack; B has Era B scaffolding and `wooden_box_02`; C has no scaffolding, waste containers and cardboard boxes. The depot model, its lanes and the vehicle depot stay stock. A depot keeps the era it was built in.
+- The stock depot model has one door per lane, and both play the same `open`/`close` animation. `vehicleDepot` has no per-door field, so a vehicle leaving also opens the entry door. Do not try to fix this in the hook.
+- The menu card `res/textures/ui/construction/depot/indonesia_fever_road_depot*.tga` comes from `tools/road_depot/make_depot_icons.py` (depot street colour, station card layout); do not hand-edit it.
+- In-game still required: one depot entry in the build menu with the new icon, the entrance street and yard clutter in each era, and buses and trucks entering and leaving.
