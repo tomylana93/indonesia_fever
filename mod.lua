@@ -96,6 +96,27 @@ function data()
 					values = { _("param_val_street_grid"), _("param_val_street_irregular"), _("param_val_street_organic") },
 					defaultIndex = 0,
 				},
+				{
+					key = "auto_station_name",
+					name = _("param_auto_station_name"),
+					tooltip = _("tooltip_auto_station_name"),
+					values = { _("On"), _("Off") },
+					defaultIndex = 0,
+				},
+				{
+					key = "auto_line_name",
+					name = _("param_auto_line_name"),
+					tooltip = _("tooltip_auto_line_name"),
+					values = { _("On"), _("Off") },
+					defaultIndex = 0,
+				},
+				{
+					key = "auto_name_existing",
+					name = _("param_auto_name_existing"),
+					tooltip = _("tooltip_auto_name_existing"),
+					values = { _("No"), _("Yes") },
+					defaultIndex = 0,
+				},
 			},
 			visible = true,
 		},
@@ -143,6 +164,11 @@ function data()
 
 				game.config._IndonesiaFever_TownSpawning = params.townspawning or 0
 
+				-- Automatic names (res/config/game_script/indonesia_fever_naming.lua): index 0 = On.
+				game.config._IndonesiaFever_AutoStationName = (params.auto_station_name or 0) == 0
+				game.config._IndonesiaFever_AutoLineName = (params.auto_line_name or 0) == 0
+				game.config._IndonesiaFever_AutoNameExisting = params.auto_name_existing == 1
+
 				-- Randomize town major street directions (degrees) instead of the stock
 				-- 0, which always lays out a straight grid. Index 0 keeps the stock value.
 				local streetAngle = ({ [1] = 10.0, [2] = 25.0 })[params.town_street_layout]
@@ -152,6 +178,9 @@ function data()
 				end
 			else
 				game.config._IndonesiaFever_TownSpawning = 0
+				game.config._IndonesiaFever_AutoStationName = true
+				game.config._IndonesiaFever_AutoLineName = true
+				game.config._IndonesiaFever_AutoNameExisting = false
 			end
 
 			if not callbacksInstalled then
