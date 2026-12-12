@@ -1,0 +1,321 @@
+#!/usr/bin/env python3
+"""Build the mod's own industry layouts (the --Begin/End Generated block of res/construction/industry/*.con).
+
+Each layout starts from a stock industry layout read from construction/construction.zip and applies a small
+recipe: drop or swap models, clear areas, add crop rows and single models, then optionally mirror the decor
+across the axis at right angles to the access street. The static part (lanes, stock lanes, street, collider,
+ground face, terrain meshes) stays stock, so trucks, cargo and placement behave as in the stock industry.
+Only the generated block is rewritten; descriptions, recipes and availability below it stay hand-written.
+Do not hand-edit the generated blocks of the industries listed in LAYOUTS: change the recipe and rerun.
+
+  python tools/industries/make_industry_layouts.py [--game-res ...] [--check] [--plan DIR]
+--check only reports files that differ; --plan also draws a top-down plan PNG per layout (needs Pillow).
+"""
+import argparse
+import math
+import random
+import re
+import sys
+from pathlib import Path
+from zipfile import ZipFile
+
+sys.path[:0] = [str(Path(__file__).resolve().parent)]  # shared tool modules, also under python -P
+from industry_data import DEFAULT_GAME_RES, root
+
+GENERATED = re.compile(r'--Begin Generated\n(.*?)--End Generated', re.S)
+
+
+def rows(model, rect, step, stagger=False, scale=(1, 1, 1), jitter=0.4, spin=True):
+	"""A regular grid of `model` inside rect (x0, y0, x1, y1), step (dx, dy) apart; stagger offsets odd columns."""
+	return {'model': model, 'rect': rect, 'step': step, 'stagger': stagger, 'scale': scale, 'jitter': jitter, 'spin': spin}
+
+
+# Farm decor that belongs to a livestock or European farm, not to an Indonesian estate.
+LIVESTOCK = ('animal/cow.mdl', 'animal/cow_2.mdl', 'animal/horse.mdl', 'animal/sheep.mdl', 'industry/farm/cow_barn.mdl', 'industry/farm/cow_barn_cort.mdl', 'industry/farm/cesspit.mdl', 'industry/farm/fence.mdl',
+	'street/street_asset_mix/mailbox_us_a.mdl', 'tree/red_delicious_apple.mdl')
+HAY = ('industry/farm/hay_cube.mdl', 'industry/farm/hay_flat.mdl', 'industry/farm/hay_flat_2.mdl', 'industry/farm/hay_pile.mdl',
+	'industry/farm/hay_pile_2.mdl', 'industry/farm/hay_round.mdl')
+# Stock farm lot: 160 x 120 m, access street along y = -70. Crop blocks stay clear of the boundary lanes.
+FIELD = (30, -54, 76, 54)        # east half, where the stock cow barns stand
+YARD = (-38, -56, -4, -37)       # south yard behind the street, where the stock apple trees stand
+PADDOCK = (-77, -54, -42, -24)   # south-west paddock inside the stock fence
+FARM = 'industry/farm.con'
+
+LAYOUTS = {
+	# Oil palm estate with its own CPO mill: staggered palms, storage tanks instead of silos.
+	'palm_plantation': {
+		'base': FARM, 'drop': LIVESTOCK + HAY + ('industry/farm/silo.mdl',), 'clear': (FIELD, YARD, PADDOCK),
+		'rows': (rows('tree/tropical/date_palm.mdl', FIELD, (9, 9), stagger=True, scale=(.9, .9, .9)),
+			rows('tree/tropical/date_palm.mdl', PADDOCK, (9, 9), stagger=True, scale=(.9, .9, .9))),
+		'add': (('industry/fuel_refinery/era_a/fr_fuel_tank_big.mdl', -32, -46, 0), ('industry/fuel_refinery/era_a/fr_fuel_tank_big.mdl', -22, -46, 0),
+			('industry/fuel_refinery/era_a/fr_fuel_tanks_small.mdl', -10, -46, 90), ('industry/fuel_refinery/era_a/fr_fuel_tank_big.mdl', -25, 47, 0)),
+	},
+	# Shade-grown coffee: shrub rows under scattered shade trees; drying shed and store in the yard.
+	'coffee_plantation': {
+		'base': FARM, 'mirror': True, 'drop': LIVESTOCK + HAY + ('industry/farm/silo.mdl',), 'clear': (FIELD, YARD),
+		'rows': (rows('tree/elderberry.mdl', FIELD, (4.6, 4.2)), rows('tree/tropical/korean_stewartia.mdl', (36, -48, 72, 50), (18, 16), stagger=True, scale=(.8, .8, .8))),
+		'add': (('industry/forest/era_a/forest_storage_02.mdl', -25, 47, 90), ('industry/cargo/coffee_big.mdl', -30, -44, 0),
+			('industry/cargo/coffee_big.mdl', -18, -44, 0), ('industry/cargo/coffee_small.mdl', -10, -44, 15)),
+	},
+	# Tea garden: continuous clipped hedge rows with a few shade trees; tall tea factory and worker barracks.
+	'tea_plantation': {
+		'base': FARM, 'drop': LIVESTOCK + HAY, 'swap': {'industry/farm/silo.mdl': 'industry/forest/era_a/forest_barrack_01.mdl'},
+		'clear': (FIELD, YARD, PADDOCK),
+		'rows': (rows('tree/hedge.mdl', FIELD, (3.4, 7.0), scale=(1, 3, .8), jitter=0, spin=False),
+			rows('tree/hedge.mdl', PADDOCK, (3.4, 7.0), scale=(1, 3, .8), jitter=0, spin=False),
+			rows('tree/tropical/korean_stewartia.mdl', (40, -44, 70, 46), (26, 22), stagger=True, scale=(.7, .7, .7))),
+		'add': (('industry/forest/era_a/forest_barrack_02.mdl', -21, -46, 90),),
+	},
+	# Sugarcane: dense tall cane rows; bagasse heaps stay, cut cane waits for the mill in the yard.
+	'sugarcane_plantation': {
+		'base': FARM, 'mirror': True, 'drop': LIVESTOCK + ('industry/farm/hay_cube.mdl', 'industry/farm/hay_round.mdl', 'industry/farm/hay_flat_2.mdl'),
+		'clear': (FIELD, YARD),
+		'rows': (rows('tree/usa/broom_snakeweed.mdl', FIELD, (5, 4.4), scale=(1.6, 1.6, 1.8), jitter=.6),),
+		'add': (('industry/cargo/sugercane_big.mdl', -30, -46, 0), ('industry/cargo/sugercane_big.mdl', -18, -46, 0),
+			('industry/cargo/sugercane_big.mdl', -30, -41, 0), ('industry/cargo/sugercane_small.mdl', -9, -45, 30)),
+	},
+	# Tobacco: broad-leaved plants in the south of the field, a row of tall curing barns in the north.
+	'tobacco_plantation': {
+		'base': FARM, 'drop': LIVESTOCK + HAY + ('industry/farm/silo.mdl',), 'clear': (FIELD, YARD),
+		'rows': (rows('tree/tropical/banana_plant.mdl', (30, -54, 76, 16), (4, 4), scale=(.8, .8, .8)),),
+		'add': (('industry/farm/barn_small.mdl', 53, 28, 0), ('industry/farm/barn_small.mdl', 53, 46, 0),
+			('industry/farm/barn_small.mdl', -25, 47, 0), ('industry/cargo/tobacco_big.mdl', -28, -45, 0),
+			('industry/cargo/tobacco_big.mdl', -16, -45, 0), ('industry/cargo/tobacco_small.mdl', -8, -44, 20)),
+	},
+	# Rice farm: low paddy rows edged by coconut palms; straw stacks, rice barns and silos stay.
+	'crop_farm': {
+		'base': FARM, 'mirror': True, 'drop': LIVESTOCK, 'clear': (FIELD, YARD),
+		'rows': (rows('tree/azalea.mdl', (36, -54, 76, 54), (4.5, 4), scale=(1.4, 1.4, .5), jitter=.3),
+			rows('tree/tropical/coconut_palm.mdl', (31, -54, 31, 54), (1, 12), jitter=1),
+			rows('tree/tropical/coconut_palm.mdl', (-36, -52, -6, -52), (10, 1), jitter=1)),
+		'add': (('industry/cargo/grain_big.mdl', -28, -44, 0), ('industry/cargo/grain_big.mdl', -16, -44, 0)),
+	},
+}
+
+
+# --- Lua table literals (strings, numbers and nested tables only, as the game's layout export writes them) ---
+
+TOKEN = re.compile(r'\s*(?:(--[^\n]*)|("(?:[^"\\]|\\.)*")|([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)|([A-Za-z_]\w*)|(\S))', re.S)
+
+
+def parse(text):
+	"""Parse one Lua table constructor into dicts (keyed fields) and lists (positional fields)."""
+	tokens = []
+	for comment, string, number, name, sym in TOKEN.findall(text):
+		if string:
+			tokens.append(('s', string[1:-1]))
+		elif number:
+			tokens.append(('n', float(number)))
+		elif name:
+			tokens.append(('id', name))
+		elif sym:
+			tokens.append(('p', sym))
+	pos = 0
+
+	def value():
+		nonlocal pos
+		kind, v = tokens[pos]
+		pos += 1
+		if (kind, v) != ('p', '{'):
+			return v
+		items, keyed = [], {}
+		while tokens[pos] != ('p', '}'):
+			if tokens[pos] == ('p', '['):
+				key = tokens[pos + 1][1]
+				pos += 4
+				keyed[key] = value()
+			elif tokens[pos][0] == 'id' and tokens[pos + 1] == ('p', '='):
+				key = tokens[pos][1]
+				pos += 2
+				keyed[key] = value()
+			else:
+				items.append(value())
+			if tokens[pos] == ('p', ','):
+				pos += 1
+		pos += 1
+		return keyed if keyed else items
+
+	return value()
+
+
+def number(v):
+	s = f'{v:.5f}'
+	return '0.00000' if s == '-0.00000' else s
+
+
+def inline(v):
+	return '{ ' + ', '.join(inline(x) if isinstance(x, list) else number(x) for x in v) + ', }' if v else '{ }'
+
+
+FIELDS = {'models', 'groups', 'curves', 'meshes'}
+
+
+def write(v, depth=1):
+	"""Write a parsed layout back in the export's style: tabs, one transform or curve per line."""
+	pad = '\t' * depth
+	if isinstance(v, dict):
+		lines = ['{']
+		for key in sorted(v):
+			name = key if key in FIELDS else f'["{key}"]'
+			lines.append(f'{pad}{name} = {write(v[key], depth + 1)},')
+		return '\n'.join(lines + ['\t' * (depth - 1) + '}'])
+	if v and all(isinstance(x, list) for x in v):
+		return '\n'.join(['{'] + [f'{pad}{inline(x)},' for x in v] + ['\t' * (depth - 1) + '}'])
+	return inline(v)
+
+
+# --- Layout recipe ---
+
+def transform(x, y, yaw=0.0, scale=(1, 1, 1), z=0.0):
+	"""Column-major 4x4 transform: scale, then turn by yaw degrees about z, then move to (x, y, z)."""
+	c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+	sx, sy, sz = scale
+	return [c * sx, s * sx, 0, 0, -s * sy, c * sy, 0, 0, 0, 0, sz, 0, x, y, z, 1]
+
+
+def mirror(m):
+	"""Reflect a transform across the plane x = 0 as S*M*S, so models move and turn but keep their handedness."""
+	m = list(m)
+	for col in range(3):
+		for row in range(3):
+			if (row == 0) != (col == 0):
+				m[col * 4 + row] = -m[col * 4 + row]
+	m[12] = -m[12]
+	return m
+
+
+def inside(rect, x, y):
+	x0, y0, x1, y1 = rect
+	return x0 - 1e-6 <= x <= x1 + 1e-6 and y0 - 1e-6 <= y <= y1 + 1e-6
+
+
+def grid(spec, rng):
+	"""Yield transforms for one crop block, with a little position, turn and size variation per plant."""
+	x0, y0, x1, y1 = spec['rect']
+	dx, dy = spec['step']
+	cols = int((x1 - x0) / dx + 1e-6) + 1
+	count = int((y1 - y0) / dy + 1e-6) + 1
+	ox = (x1 - x0 - (cols - 1) * dx) / 2
+	oy = (y1 - y0 - (count - 1) * dy) / 2
+	for i in range(cols):
+		for j in range(count):
+			y = y0 + oy + j * dy + (dy / 2 if spec['stagger'] and i % 2 else 0)
+			if y > y1 + 1e-6:
+				continue
+			j1, j2 = (rng.uniform(-spec['jitter'], spec['jitter']) for _ in range(2))
+			size = rng.uniform(.9, 1.1) if spec['spin'] else 1
+			yaw = rng.uniform(0, 360) if spec['spin'] else 0
+			yield transform(x0 + ox + i * dx + j1, y + j2, yaw, tuple(s * size for s in spec['scale']))
+
+
+def build(name, recipe, stock):
+	"""Apply a recipe to a stock layout and return the new generated data."""
+	data = parse(stock)
+	level = data['level1']
+	rng = random.Random(name)
+	clear = recipe.get('clear', ())
+	swap = recipe.get('swap', {})
+	keep = lambda m: not any(inside(r, m[12], m[13]) for r in clear)
+	models = {}
+	for model, items in level['models'].items():
+		if model in recipe.get('drop', ()):
+			continue
+		items = [m for m in items if keep(m)]
+		if items:
+			models.setdefault(swap.get(model, model), []).extend(items)
+	level['groups'] = {g: kept for g, items in level.get('groups', {}).items() if (kept := [m for m in items if keep(m)])}
+	for spec in recipe.get('rows', ()):
+		models.setdefault(spec['model'], []).extend(grid(spec, rng))
+	for model, x, y, yaw in recipe.get('add', ()):
+		models.setdefault(model, []).append(transform(x, y, yaw))
+	if recipe.get('mirror'):
+		models = {model: [mirror(m) for m in items] for model, items in models.items()}
+		level['groups'] = {g: [mirror(m) for m in items] for g, items in level['groups'].items()}
+	level['models'] = models
+	if not level['groups']:
+		del level['groups']
+	return data
+
+
+def render(data, out):
+	"""Draw the lot, street, kept and added model footprints from their stock bounding boxes."""
+	import colorsys
+	import hashlib
+	from PIL import Image, ImageDraw
+	size, scale = 220, 4
+	img = Image.new('RGB', (size * scale, size * scale), (235, 235, 225))
+	draw = ImageDraw.Draw(img)
+	point = lambda x, y: ((x + size / 2) * scale, (size / 2 - y) * scale)
+	curves = data['static'].get('curves', {})
+	for face in curves.get('ground_face', []):
+		draw.polygon([point(p[0], p[1]) for p in face], fill=(215, 205, 180))
+	for street in curves.get('street', []):
+		draw.line([point(*street[0][:2]), point(*street[-1][:2])], fill=(90, 90, 90), width=6 * scale)
+	items = [(model, m) for part in ('static', 'level1') for model, ms in data[part].get('models', {}).items() for m in ms]
+	boxes = {model: bounding_box(model) for model, _ in items}
+	items.sort(key=lambda item: boxes[item[0]][1][2] if boxes[item[0]] else 0)
+	for model, m in items:
+		if not boxes[model]:
+			continue
+		(x0, y0, _), (x1, y1, _) = boxes[model]
+		hue = int(hashlib.md5(model.encode()).hexdigest()[:4], 16) / 65535
+		colour = (40, 130, 40) if model.startswith('tree/') else tuple(int(c * 255) for c in colorsys.hsv_to_rgb(hue, .55, .8))
+		corners = [point(m[12] + bx * m[0] + by * m[4], m[13] + bx * m[1] + by * m[5]) for bx, by in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
+		draw.polygon(corners, fill=colour, outline=(30, 30, 30))
+	for part in ('static', 'level1'):
+		for items in data[part].get('groups', {}).values():
+			for m in items:
+				draw.ellipse([point(m[12] - 2, m[13] + 2), point(m[12] + 2, m[13] - 2)], fill=(60, 140, 60))
+	img.resize((size * 3, size * 3), Image.LANCZOS).save(out)
+
+
+MODELS = None
+
+
+def bounding_box(model):
+	text = ''
+	try:
+		text = MODELS.read('model/' + model).decode('utf8', 'replace')
+	except KeyError:
+		path = root / 'res/models/model' / model
+		text = path.read_text(errors='replace') if path.is_file() else ''
+	m = re.search(r'bbMax = \{([^}]*)\},\s*bbMin = \{([^}]*)\}', text)
+	return ([float(v) for v in m.group(2).split(',')[:3]], [float(v) for v in m.group(1).split(',')[:3]]) if m else None
+
+
+def main():
+	global MODELS
+	parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+	parser.add_argument('--game-res', type=Path, default=DEFAULT_GAME_RES)
+	parser.add_argument('--check', action='store_true', help='only report layouts that are out of date')
+	parser.add_argument('--plan', type=Path, help='also write a plan PNG per layout into this folder')
+	args = parser.parse_args()
+	archive = args.game_res / 'construction/construction.zip'
+	if not archive.is_file():
+		parser.error('--game-res must contain construction/construction.zip')
+	stale = []
+	with ZipFile(archive) as constructions:
+		for name, recipe in LAYOUTS.items():
+			stock = GENERATED.search(constructions.read(recipe['base']).decode().replace('\r\n', '\n')).group(1)
+			stock = stock[stock.index('{'):]
+			data = build(name, recipe, stock)
+			path = root / f'res/construction/industry/{name}.con'
+			source = path.read_text(encoding='utf8')
+			block = f'--Begin Generated\nlocal generatedData = {write(data)}\n--End Generated'
+			updated = GENERATED.sub(lambda _: block, source, count=1)
+			if updated != source:
+				stale.append(path.relative_to(root).as_posix())
+				if not args.check:
+					path.write_text(updated, encoding='utf8', newline='\n')
+			if args.plan:
+				if MODELS is None:
+					MODELS = ZipFile(args.game_res / 'models/model.zip')
+				args.plan.mkdir(parents=True, exist_ok=True)
+				render(data, args.plan / f'{name}.png')
+	if args.check and stale:
+		raise SystemExit('Out of date (run tools/industries/make_industry_layouts.py): ' + ', '.join(stale))
+	print(('Out of date: ' if args.check else 'Updated: ') + (', '.join(stale) or 'none'))
+
+
+if __name__ == '__main__':
+	main()

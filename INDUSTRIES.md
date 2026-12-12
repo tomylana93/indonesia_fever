@@ -66,7 +66,24 @@ Kapasitas mobil diturunkan dari 400 agar satu perakit tidak menuntut rantai komp
 
 Biaya penempatan untuk industri mod: `750000 + 7500 × kapasitas`, dikalikan 1,5 untuk sumber tanpa input. Biaya bongkar 10%, pemeliharaan 0,01% dari biaya tersebut; biaya bukan pendapatan pemain. Ini nilai awal untuk playtest, bukan hasil pengukuran profitabilitas permainan. Input yang tidak mempunyai tumpukan visual pada layout warisan diberi kapasitas gudang internal dua kali kebutuhan produksi tahunan. Kapasitas kendaraan tidak ditambah: komoditas baru adalah pilihan muatan dalam kompartemen yang sama.
 
-Penyederhanaan penting: perkebunan sawit digabung dengan pengolahan awal CPO; FOOD mencakup beras olahan dan minyak pangan; energi aluminium memakai FUEL sebagai proksi untuk pemurnian/kelistrikan; NICKEL mencakup produk antara metalurgi. Model bangunan dan sebagian visual kargo memakai aset Yeol/game utama, belum arsitektur pabrik Indonesia yang dibuat khusus. Jangan membaca jadwal dan resep ini sebagai simulasi teknis lengkap.
+Penyederhanaan penting: perkebunan sawit digabung dengan pengolahan awal CPO; FOOD mencakup beras olahan dan minyak pangan; energi aluminium memakai FUEL sebagai proksi untuk pemurnian/kelistrikan; NICKEL mencakup produk antara metalurgi. Model bangunan dan sebagian visual kargo memakai aset Yeol/game utama, belum arsitektur pabrik Indonesia yang dibuat khusus; layout perkebunan sudah dibuat ulang (lihat Layout industri sendiri). Jangan membaca jadwal dan resep ini sebagai simulasi teknis lengkap.
+
+## Layout industri sendiri
+
+Layout di blok `--Begin Generated` berasal dari `tools/industries/make_industry_layouts.py`. Generator membaca layout stock dari `construction/construction.zip`, lalu menerapkan resep per industri: buang atau tukar model, kosongkan area, tambah baris tanaman dan model tunggal, lalu cerminkan dekorasi bila perlu. Bagian `static` (lane, stock lane, jalan akses, collider, ground face, mesh terrain) tetap stock, jadi truk, kargo dan penempatan sama seperti industri dasarnya. Untuk industri yang terdaftar di `LAYOUTS`, ubah resepnya lalu jalankan ulang generator; jangan edit blok itu langsung. `check_industries.py` gagal kalau blok tidak sama dengan resep. `--plan DIR` menggambar denah PNG per layout.
+
+Pilot (Desember 2026): enam perkebunan di atas lot farm stock (160 × 120 m). Kandang sapi, pagar, cesspit, pohon apel, kotak surat AS dan hewan dibuang; separuh timur lot menjadi kebun.
+
+| Industri | Isi kebun | Kompleks | Cermin |
+| --- | --- | --- | --- |
+| Sawit | `date_palm` berselang-seling 9 m, juga di paddock barat daya | tangki CPO menggantikan silo | tidak |
+| Kopi | perdu `elderberry` di bawah pohon naungan `korean_stewartia` | gudang `forest_storage_02`, karung kopi | ya |
+| Teh | barisan pagar `hedge` rapat dan beberapa pohon naungan | barak pekerja menggantikan silo | tidak |
+| Tebu | rumpun tinggi `broom_snakeweed` yang diskalakan | tumpukan ampas tetap, muatan tebu | ya |
+| Tembakau | `banana_plant` kecil di selatan, deretan lumbung pengering di utara | muatan tembakau | tidak |
+| Pertanian padi | rumpun rendah `azalea` dengan kelapa di pematang | jerami, lumbung dan silo tetap | ya |
+
+Tanaman memakai model pohon game (tropis dan `usa`) sebagai proksi, bukan model tanaman khusus. Kelompok industri lain masih memakai salinan layout stock sampai kelompok itu ditambahkan ke `LAYOUTS`. Perlu dicek di game: tinggi dan skala tanaman, jarak tanaman dengan bangunan, truk masuk/keluar, performa dengan 300–400 model per lot, dan apakah perkebunan di save lama ikut berganti layout setelah dimuat ulang.
 
 ## Kompatibilitas dan perlindungan save
 

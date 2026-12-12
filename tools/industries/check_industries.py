@@ -6,6 +6,8 @@ import ctypes.util
 import json
 import os
 import re
+import subprocess
+import sys
 from zipfile import ZipFile
 from pathlib import Path
 
@@ -58,6 +60,11 @@ for path in asset_sources:
 print(f'Asset references: {reference_count}; missing: {len(set(asset_errors))}', flush=True)
 if asset_errors:
     raise SystemExit('\n'.join(sorted(set(asset_errors))))
+# Generated industry layouts must match their recipes in make_industry_layouts.py.
+layouts = subprocess.run([sys.executable, str(root / 'tools/industries/make_industry_layouts.py'), '--check', '--game-res', str(base)], capture_output=True, text=True)
+if layouts.returncode:
+    raise SystemExit(layouts.stderr.strip() or layouts.stdout.strip())
+print('PASS generated industry layouts match their recipes', flush=True)
 files = sorted(p.as_posix() for p in Path('res/construction/industry').glob('*.con'))
 syntax = sorted(p.as_posix() for p in Path('.').rglob('*') if p.is_file() and p.suffix in {'.lua', '.con', '.mdl', '.mtl', '.gtex', '.gen'})
 source = '\n'.join([
