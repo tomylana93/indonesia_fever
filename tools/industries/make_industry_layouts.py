@@ -521,6 +521,20 @@ LAYOUTS['oil_well'] = {'base': 'industry/oil_well.con', 'swap': {
  }, 'drop': ('asset/roof/ventbase_high.mdl',)}
 
 
+# Timber and paper works use separate warehouse and process-building silhouettes.
+SAW_ERA = 'industry/saw_mill/era_a/'
+LAYOUTS['saw_mill'] = {'base': 'industry/saw_mill.con', 'swap': {
+ SAW_ERA + 'sm_main_building.mdl': [(SHED, 0)],
+ SAW_ERA + 'sm_second_building.mdl': [('industry/forest/era_a/forest_storage_02.mdl', 0)],
+ SAW_ERA + 'sm_dry_house.mdl': [('asset/industry/wooden_shed_01.mdl', 0)],
+ }, 'drop': (SAW_ERA + 'sm_main_building_extension.mdl', SAW_ERA + 'sm_main_building_garage.mdl', 'asset/roof/ventbase_high.mdl', 'asset/roof/ventilation_cube2.mdl', 'asset/roof/ventilation_sphere1.mdl')}
+LAYOUTS['paper_mill'] = {'base': 'industry/saw_mill.con', 'swap': {
+ SAW_ERA + 'sm_main_building.mdl': [(SHED, 0)],
+ SAW_ERA + 'sm_second_building.mdl': [('industry/saw_mill/era_a/sm_second_building.mdl', 90)],
+ SAW_ERA + 'sm_dry_house.mdl': [('asset/ground/silo_vertical_stilted_9m_02.mdl', 0, -4, 0), ('asset/ground/silo_vertical_stilted_9m_02.mdl', 0, 4, 0)],
+ }, 'drop': (SAW_ERA + 'sm_main_building_extension.mdl', SAW_ERA + 'sm_main_building_garage.mdl', 'asset/roof/ventbase_high.mdl', 'asset/roof/ventilation_cube2.mdl', 'asset/roof/ventilation_sphere1.mdl')}
+
+
 # --- Lua table literals (strings, numbers and nested tables only, as the game's layout export writes them) ---
 
 TOKEN = re.compile(r'\s*(?:(--[^\n]*)|("(?:[^"\\]|\\.)*")|([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)|([A-Za-z_]\w*)|(\S))', re.S)
