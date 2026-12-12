@@ -500,7 +500,7 @@ LAYOUTS['machines_factory'] = {'base': 'industry/machines_factory.con', 'swap': 
 
 # Oil processing units become two parallel process rows, while nylon uses low polymer halls.
 OIL_ERA = 'industry/oil_refinery/era_a/'
-LAYOUTS['oil_refinery'] = {'base': 'industry/oil_refinery.con', 'swap': {
+LAYOUTS['oil_refinery'] = {'source': 'tools/industries/layout_sources/oil_refinery.lua', 'swap': {
  OIL_ERA + 'oil_refinery_main_building.mdl': [('industry/saw_mill/era_a/sm_second_building.mdl', 0)],
  OIL_ERA + 'oil_refinery_unit_lvl1.mdl': [(FOOD_HALL, 0, -12, 0), (FOOD_HALL, 0, 12, 0)],
  OIL_ERA + 'oil_refinery_unit_lvl2.mdl': [(MILL_STORE, 90, -8, 0), ('asset/ground/silo_vertical_14m_01.mdl', 0, 18, 0)],

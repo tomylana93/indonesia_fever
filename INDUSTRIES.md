@@ -173,6 +173,8 @@ Fishery memakai gudang penerimaan, hall pengemasan dan deretan tangki bulat seba
 
 Customs memakai baseline milik mod di tools/industries/layout_sources/customs.lua agar generator dapat membangun ulang layout secara konsisten. Shelter pemeriksaan memakai atap gudang kayu dan perlengkapan pembangunan dibuang. Playtest memeriksa shelter, pintu masuk dan gudang pemeriksaan.
 
+Layout oil_refinery memakai baseline mod di tools/industries/layout_sources/oil_refinery.lua untuk mempertahankan empat tingkat produksinya. Nilon memakai dua tingkat dari layout stock. Total seluruh industri tetap 73 industri dan 207 tingkat.
+
 ## Kompatibilitas dan perlindungan save
 
 - Mendukung format kendaraan lama `compartments` dan format modern `compartmentsList`, termasuk `cargoBay`, `toHide` dan kapasitas asli. Muatan campuran tetap dipertahankan. Modifikasi bersifat idempoten.
