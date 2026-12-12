@@ -90,6 +90,19 @@ check('historical infrastructure unlocks at year boundaries and preserves later 
 	assert(track.yearFrom == 1867 and track.yearTo == 0)
 	local street = apply('loadStreet', 'res/config/street/standard/town_small_old.lua', readData('res/config/street/standard/town_small_old.lua'))
 	assert(street.yearFrom == 1850)
+	for _, case in ipairs({
+		{ 'signal_path_a.mdl', 1867, 1925 },
+		{ 'signal_path_a_one_way.mdl', 1867, 1925 },
+		{ 'signal_waypoint.mdl', 1867, 0 },
+		{ 'signal_waypoint_horn.mdl', 1867, 0 },
+		{ 'signal_path_c.mdl', 2000, 0 },
+	}) do
+		local path = 'models/model/railroad/' .. case[1]
+		local av = apply('loadModel', 'res/' .. path, loadSource(path)).metadata.availability
+		assert(av.yearFrom == case[2] and (av.yearTo or 0) == case[3], path .. ': ' .. tostring(av.yearFrom))
+	end
+	local streetWaypoint = { metadata = { signal = { type = 'WAYPOINT' }, availability = { yearFrom = 0 } } }
+	assert(apply('loadModel', 'res/models/model/street/signal_waypoint.mdl', streetWaypoint).metadata.availability.yearFrom == 0)
 	local future = apply('loadTrack', 'res/config/track/high_speed.lua', { yearFrom = 1925 })
 	assert(future.yearFrom == 1925)
 	local depot = apply('loadConstruction', 'res/construction/depot/tram_depot_era_a.con', loadSource('construction/depot/tram_depot_era_a.con'))

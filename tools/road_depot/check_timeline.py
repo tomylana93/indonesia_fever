@@ -17,7 +17,7 @@ def main():
     sources = {}
     with ZipFile(args.game_res / 'models/model.zip') as archive:
         for name in archive.namelist():
-            if name.startswith('model/vehicle/') and name.endswith('.mdl'):
+            if name.startswith(('model/vehicle/', 'model/railroad/')) and name.endswith('.mdl'):
                 local = root / 'res/models' / name
                 sources['models/' + name] = local.read_text(encoding='utf-8-sig') if local.is_file() else archive.read(name).decode('utf-8-sig')
     with ZipFile(args.game_res / 'construction/construction.zip') as archive:

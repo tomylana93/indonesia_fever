@@ -59,6 +59,16 @@ function timeline.install(modId)
 		end
 		return data
 	end)
+	-- Rail signals and waypoints are models, not constructions; stock ones default to year 0.
+	addModifier("loadModel", function(fileName, data)
+		local path = resource(fileName, "models")
+		local metadata = type(data) == "table" and data.metadata
+		if path and path:sub(1, 15) == "model/railroad/" and type(metadata) == "table" and metadata.signal then
+			metadata.availability = metadata.availability or {}
+			floorYear(metadata.availability, timeline.rail)
+		end
+		return data
+	end)
 	addModifier("loadModule", function(fileName, data)
 		local path = resource(fileName, "construction")
 		if path and path:sub(1, 13) == "station/rail/" and type(data) == "table" then
